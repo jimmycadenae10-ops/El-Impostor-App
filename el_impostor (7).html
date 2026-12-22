@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Impostor</title>
+  <style>
+    :root {
+      --bg-dark: #070914;
+      --bg-card: rgba(20, 24, 52, 0.9);
+      --bg-elevated: rgba(34, 40, 84, 0.94);
+      --primary: #7c3aed;
+      --primary-glow: rgba(124, 58, 237, 0.55);
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --success: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.28), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(56, 189, 248, 0.22), transparent 45%),
+        var(--bg-dark);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 18px 16px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .screen.active { display: flex; opacity: 1; transform: translateY(0); }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .top-bar h2 { font-size: 1.08rem; margin: 0; }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .spacer { width: 42px; }
+
+    .credit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .hero { margin-top: 1.5vh; text-align: center; }
+
+    .glow-title {
+      font-size: 2.3rem;
+      letter-spacing: 0.08em;
+      margin: 8px 0 4px;
+      background: linear-gradient(135deg, #fff 0%, #c4b5fd 50%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px var(--primary-glow));
+    }
+
+    .glow-title-sm { font-size: 1.7rem; margin: 10px 0 6px; text-align: center; }
+    .player-heading { font-size: 1.5rem; margin: 10px 0 4px; text-align: center; }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      margin: 4px 0 0;
+      text-align: center;
+    }
+
+    .center-text { text-align: center; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-20 { margin-top: 20px; }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: rgba(124, 58, 237, 0.25);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #e9d5ff;
+    }
+
+    .badge-danger { background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.55); color: #fecdd3; }
+    .badge-vip {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(217, 119, 6, 0.35));
+      border-color: rgba(251, 191, 36, 0.75);
+      color: #fef08a;
+    }
+
+    .timer-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      font-weight: 700;
+      color: #bae6fd;
+    }
+
+    .profile-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .avatar-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid rgba(167, 139, 250, 0.5);
+    }
+
+    .avatar-box-lg {
+      width: 140px;
+      height: 140px;
+      border-radius: 30px;
+      overflow: hidden;
+      margin: 0 auto 12px;
+      border: 3px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .shop-preview {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: #0f172a;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+    }
+
+    .frame-classic { border-color: rgba(167, 139, 250, 0.65); }
+    .frame-neon { border-color: #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.75); }
+    .frame-fire { border-color: #f97316; box-shadow: 0 0 14px rgba(249, 115, 22, 0.8); }
+    .frame-emerald { border-color: #10b981; box-shadow: 0 0 14px rgba(16, 185, 129, 0.75); }
+    .frame-gold_vip { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.92); }
+
+    .profile-meta { flex: 1; min-width: 0; }
+    .profile-name { font-weight: 800; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-lvl { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+
+    .xp-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .home-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 6px 0 12px;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-val { display: block; font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.7rem; color: var(--muted); }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+      margin-top: auto;
+      padding-bottom: 6px;
+    }
+
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .actions-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-sm { min-height: 36px; font-size: 0.78rem; border-radius: 11px; padding: 0 10px; width: auto; white-space: nowrap; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-primary { background: linear-gradient(135deg, #7c3aed, #2563eb); box-shadow: 0 8px 22px rgba(124, 58, 237, 0.38); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111827; }
+    .btn-vip { background: linear-gradient(135deg, #b45309, #f59e0b, #fde047); color: #111827; box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35); }
+    .btn-secondary { background: var(--bg-elevated); border: 1px solid var(--border); }
+    .btn-ghost { background: transparent; border: 1px dashed var(--border); color: var(--muted); }
+    .btn-danger-outline { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.45); color: #fecdd3; }
+
+    .scroll-area { flex: 1; overflow-y: auto; padding-bottom: 14px; }
+    .sticky-footer { padding-top: 8px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-vip {
+      background: linear-gradient(160deg, rgba(69, 26, 3, 0.9), rgba(24, 24, 52, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.16);
+    }
+
+    .label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .label-vip { color: #fde68a; display: flex; align-items: center; justify-content: space-between; }
+    .hint-text { font-size: 0.76rem; color: #a5b4fc; margin: 6px 0 0; line-height: 1.4; }
+
+    .input {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 30, 0.85);
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.94rem;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(9, 13, 30, 0.75);
+      border-radius: 14px;
+      padding: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .step-btn { width: 44px; height: 40px; border: none; border-radius: 10px; background: var(--bg-elevated); color: var(--text); font-size: 1.35rem; font-weight: 700; }
+    .step-value { font-size: 1.25rem; font-weight: 800; }
+
+    .names-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .names-grid .input { min-height: 38px; font-size: 0.86rem; }
+
+    .center-panel { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+
+    .role-card {
+      width: 100%;
+      min-height: 240px;
+      margin-top: 18px;
+      border-radius: 24px;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      background: linear-gradient(160deg, rgba(46, 16, 101, 0.95), rgba(15, 23, 42, 0.98));
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      text-align: center;
+      user-select: none;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .role-card.revealed { transform: scale(1.02); border-color: var(--accent); }
+    .role-card.is-impostor.revealed { border-color: var(--danger); background: linear-gradient(160deg, rgba(136, 19, 55, 0.92), rgba(15, 23, 42, 0.98)); }
+    .role-card.hidden-role .role-back { display: none; }
+    .role-card.revealed .role-front { display: none; }
+
+    .mystery-icon {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: rgba(124, 58, 237, 0.28);
+      border: 2px solid rgba(196, 181, 253, 0.5);
+      animation: pulseGlow 2.2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(124, 58, 237, 0.4); }
+      50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.75); }
+    }
+
+    .role-tag { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .role-card.is-impostor .role-tag { background: rgba(244, 63, 94, 0.25); color: #fecdd3; }
+    .secret-word { font-size: 1.8rem; margin: 12px 0 8px; letter-spacing: 0.03em; }
+    .role-sub { color: #cbd5e1; font-size: 0.9rem; margin: 0; }
+
+    .turn-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    .turn-chip { padding: 9px 13px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.88rem; font-weight: 600; }
+
+    .vote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .vote-btn { min-height: 60px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-size: 0.98rem; font-weight: 700; padding: 10px; }
+    .vote-btn:active { background: rgba(124, 58, 237, 0.35); border-color: var(--primary); }
+
+    .big-emoji { font-size: 3.2rem; }
+    .breakdown-box, .result-summary { width: 100%; margin-top: 14px; }
+
+    .summary-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .summary-row:last-child { border-bottom: none; }
+
+    .picker-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch { width: 30px; height: 30px; border-radius: 9px; border: 2px solid transparent; cursor: pointer; }
+    .swatch.selected { border-color: #fff; transform: scale(1.1); }
+
+    .chip-opt { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(9, 13, 30, 0.8); color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .chip-opt.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.22); }
+    .chip-opt.vip-chip { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
+    .chip-opt.locked { opacity: 0.45; }
+
+    .shop-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    .shop-item:last-child { border-bottom: none; }
+    .shop-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .shop-title { font-weight: 700; font-size: 0.9rem; }
+    .shop-sub { font-size: 0.74rem; color: var(--muted); }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .toggle-row:last-child { border-bottom: none; }
+
+    .rule-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; line-height: 1.4; }
+    .rule-item:last-child { border-bottom: none; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 99;
+      transition: transform 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .room-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(124, 58, 237, 0.16);
+      border: 1px dashed rgba(167, 139, 250, 0.65);
+    }
+    .room-code {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #fde68a;
+    }
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .player-row:last-child { border-bottom: none; }
+    .player-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .avatar-xs { width: 40px; height: 40px; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 2px solid rgba(167, 139, 250, 0.45); }
+    .dot-online { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); margin-right: 5px; box-shadow: 0 0 8px rgba(34, 197, 94, 0.8); }
+    .mini-icon-btn {
+      width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85); color: var(--text); font-size: 0.85rem; cursor: pointer;
+    }
+    .mini-icon-btn.muted { border-color: rgba(244, 63, 94, 0.6); color: #fda4af; }
+    .chat-box {
+      max-height: 115px;
+      overflow-y: auto;
+      background: rgba(9, 13, 30, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .chat-line strong { color: var(--accent); }
+    .chat-input-row { display: flex; gap: 8px; margin-top: 8px; }
+    .mic-btn {
+      min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text); font-weight: 700; font-size: 0.82rem;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
+    }
+    .mic-btn.live {
+      background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.75); color: #bbf7d0;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+    }
+    .tag-host { font-size: 0.66rem; padding: 2px 6px; border-radius: 6px; background: rgba(251, 191, 36, 0.2); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.5); margin-left: 4px; }
+
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- INICIO -->
+    <section id="screen-home" class="screen active">
+      <div class="top-bar">
+        <span class="badge">EL IMPOSTOR • LOCAL</span>
+        <div class="credit-pill">🪙 <span id="home-credits">0</span></div>
+      </div>
+
+      <div class="hero">
+        <h1 class="glow-title">EL IMPOSTOR</h1>
+        <p class="subtitle">Deduce quién miente antes de que sea demasiado tarde.</p>
+      </div>
+
+      <div class="profile-mini">
+        <div class="avatar-box" id="home-avatar"></div>
+        <div class="profile-meta">
+          <div class="profile-name" id="home-username">Jugador</div>
+          <div class="profile-lvl" id="home-level">Nivel 1 • 0/100 XP</div>
+          <div class="xp-track"><div class="xp-fill" id="home-xp-fill"></div></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" data-nav="screen-profile">Perfil</button>
+      </div>
+
+      <div class="home-stats">
+        <div class="stat-pill"><span class="stat-val" id="stat-games">0</span><span class="stat-lbl">Partidas</span></div>
+        <div class="stat-pill"><span class="stat-val" id="stat-wins">0</span><span class="stat-lbl">Victorias</span></div>
+        <div class="stat-pill"><span class="stat-val" id="stat-imp">0</span><span class="stat-lbl">Impostor</span></div>
+      </div>
+
+      <div class="actions-stack">
+        <button class="btn btn-primary" data-nav="screen-setup">JUGAR LOCAL</button>
+        <button class="btn btn-secondary" data-nav="screen-mp-menu" style="border-color:rgba(56,189,248,0.5);">🌐 SALAS MULTIJUGADOR</button>
+        <div class="actions-row">
+          <button class="btn btn-secondary" data-nav="screen-avatar">AVATAR</button>
+          <button class="btn btn-gold" data-nav="screen-shop">TIENDA</button>
+        </div>
+        <div class="actions-row-3">
+          <button class="btn btn-secondary btn-sm" data-nav="screen-goals">LOGROS</button>
+          <button class="btn btn-secondary btn-sm" data-nav="screen-rules">REGLAS</button>
+          <button class="btn btn-secondary btn-sm" data-nav="screen-settings">AJUSTES</button>
+        </div>
+        <button class="btn btn-secondary" data-nav="screen-stats">ESTADÍSTICAS</button>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section id="screen-setup" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Configurar partida</h2>
+        <span class="spacer"></span>
+      </header>
+
+      <div class="scroll-area">
+        <div class="card">
+          <label class="label">Jugadores (3 a 20)</label>
+          <div class="stepper">
+            <button class="step-btn" id="btn-players-minus">−</button>
+            <span id="players-count" class="step-value">4</span>
+            <button class="step-btn" id="btn-players-plus">+</button>
+          </div>
+          <div id="player-names-list" class="names-grid"></div>
+        </div>
+
+        <div class="card">
+          <label class="label">Modo de juego</label>
+          <select id="select-mode" class="input"></select>
+
+          <label class="label mt-12">Impostores (1 a 4)</label>
+          <div class="stepper">
+            <button class="step-btn" id="btn-imp-minus">−</button>
+            <span id="impostors-count" class="step-value">1</span>
+            <button class="step-btn" id="btn-imp-plus">+</button>
+          </div>
+          <p class="hint-text" id="imp-rule-hint">Con 4 jugadores puedes elegir 1 impostor.</p>
+        </div>
+
+        <div class="card">
+          <label class="label">Categoría</label>
+          <select id="select-category" class="input"></select>
+
+          <label class="label mt-12">Dificultad de la pista</label>
+          <select id="select-difficulty" class="input">
+            <option value="facil">Fácil</option>
+            <option value="media" selected>Media</option>
+            <option value="dificil">Difícil</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sticky-footer">
+        <button id="btn-start-game" class="btn btn-primary">INICIAR PARTIDA</button>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="screen-profile" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Mi perfil</h2>
+        <div class="credit-pill">🪙 <span id="profile-credits">0</span></div>
+      </header>
+
+      <div class="scroll-area">
+        <div class="card center-text">
+          <div class="avatar-box-lg" id="profile-avatar"></div>
+          <div class="badge" id="profile-lvl-badge">NIVEL 1</div>
+          <div class="xp-track mt-12"><div class="xp-fill" id="profile-xp-fill"></div></div>
+          <p class="hint-text" id="profile-xp-text">0 / 100 XP para el siguiente nivel</p>
+        </div>
+
+        <div class="card">
+          <label class="label">Nombre de usuario</label>
+          <input id="input-username" class="input" type="text" maxlength="18" placeholder="Tu nombre..." />
+          <button id="btn-save-username" class="btn btn-primary mt-12">GUARDAR NOMBRE</button>
+        </div>
+
+        <div class="card">
+          <label class="label">Moderación</label>
+          <p class="hint-text">¿Viste un nombre inapropiado en una sala?</p>
+          <button id="btn-report-name" class="btn btn-danger-outline mt-8">Reportar nombre</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGROS -->
+    <section id="screen-goals" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Logros y misiones</h2>
+        <div class="credit-pill">🪙 <span id="goals-credits">0</span></div>
+      </header>
+      <div class="scroll-area">
+        <div class="card">
+          <label class="label">Recompensa diaria</label>
+          <div class="shop-item" style="border-bottom:none; padding:4px 0;">
+            <div>
+              <div class="shop-title">🎁 Cofre diario</div>
+              <div class="shop-sub" id="daily-status">Disponible ahora: +50 créditos gratis.</div>
+            </div>
+            <button id="btn-daily-reward" class="btn btn-gold btn-sm">Reclamar</button>
+          </div>
+        </div>
+        <div class="card">
+          <label class="label">Objetivos</label>
+          <div id="goals-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CÓMO JUGAR -->
+    <section id="screen-rules" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Cómo jugar</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="scroll-area">
+        <div class="card">
+          <div class="rule-item"><span>🕵️</span><div><strong>1. Roles secretos:</strong> cada jugador mira su tarjeta en privado. Los ciudadanos ven la palabra secreta y los impostores solo reciben una pista indirecta (o nada en modo Difícil).</div></div>
+          <div class="rule-item"><span>💬</span><div><strong>2. Ronda de pistas:</strong> por turnos, cada quien dice una pista corta sin mencionar directamente la palabra ni derivados obvios.</div></div>
+          <div class="rule-item"><span>🗳️</span><div><strong>3. Votación:</strong> todos votan en secreto por quien creen que es el impostor. Si hay empate, nadie sale.</div></div>
+          <div class="rule-item"><span>🏆</span><div><strong>4. Victoria:</strong> si quedan igual cantidad de impostores que ciudadanos (por ejemplo 1 vs 1), ganan automáticamente los impostores. Si descubren al último impostor, este tiene una última oportunidad para adivinar la palabra.</div></div>
+          <div class="rule-item"><span>🪙</span><div><strong>5. Créditos:</strong> ganas +30 créditos al ganar y +10 al perder, además de recompensas por logros y cofre diario.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section id="screen-settings" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Ajustes</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="scroll-area">
+        <div class="card">
+          <div class="toggle-row">
+            <div>
+              <div class="shop-title">Efectos de sonido</div>
+              <div class="shop-sub">Sonidos sintetizados (Web Audio API)</div>
+            </div>
+            <input id="toggle-sound" type="checkbox" style="width:22px;height:22px;" />
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="shop-title">Vibración táctil</div>
+              <div class="shop-sub">Feedback al revelar rol o votar</div>
+            </div>
+            <input id="toggle-vibrate" type="checkbox" style="width:22px;height:22px;" />
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="shop-title">Estado de anuncios</div>
+              <div class="shop-sub" id="ads-status-text">Anuncios activos (modo demo)</div>
+            </div>
+            <span class="badge" id="ads-status-badge">DEMO</span>
+          </div>
+        </div>
+        <div class="card">
+          <label class="label">Datos locales</label>
+          <button id="btn-reset-stats-settings" class="btn btn-danger-outline">Reiniciar estadísticas</button>
+        </div>
+        <p class="hint-text center-text">El Impostor • Versión local editable para Android / Capacitor</p>
+      </div>
+    </section>
+
+    <!-- AVATAR -->
+    <section id="screen-avatar" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Personalizar avatar</h2>
+        <div class="credit-pill">🪙 <span id="avatar-credits">0</span></div>
+      </header>
+
+      <div class="scroll-area">
+        <div class="card center-text">
+          <div class="avatar-box-lg" id="editor-avatar"></div>
+          <p class="hint-text">Los artículos con candado se desbloquean en la Tienda o sección VIP.</p>
+        </div>
+
+        <div class="card">
+          <label class="label">Marco del avatar</label>
+          <div class="picker-row" id="picker-frame"></div>
+
+          <label class="label mt-12">Fondo</label>
+          <div class="picker-row" id="picker-bg"></div>
+
+          <label class="label mt-12">Color de piel</label>
+          <div class="picker-row" id="picker-skin"></div>
+
+          <label class="label mt-12">Estilo de ropa</label>
+          <div class="picker-row" id="picker-outfit"></div>
+
+          <label class="label mt-12">Color de ropa</label>
+          <div class="picker-row" id="picker-shirt"></div>
+
+          <label class="label mt-12">Color de cabello</label>
+          <div class="picker-row" id="picker-hairColor"></div>
+
+          <label class="label mt-12">Estilo de cabello</label>
+          <div class="picker-row" id="picker-hair"></div>
+
+          <label class="label mt-12">Barba / Bigote</label>
+          <div class="picker-row" id="picker-beard"></div>
+
+          <label class="label mt-12">Expresión</label>
+          <div class="picker-row" id="picker-face"></div>
+
+          <label class="label mt-12">Accesorio</label>
+          <div class="picker-row" id="picker-accessory"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIENDA -->
+    <section id="screen-shop" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Tienda</h2>
+        <div class="credit-pill">🪙 <span id="shop-credits">0</span></div>
+      </header>
+
+      <div class="scroll-area">
+        <div class="card">
+          <div class="shop-item" style="border-bottom:none; padding:4px 0;">
+            <div class="shop-left">
+              <div class="shop-preview">🎬</div>
+              <div>
+                <div class="shop-title">Video recompensado (demo)</div>
+                <div class="shop-sub">Simula AdMob (+20 créditos).</div>
+              </div>
+            </div>
+            <button id="btn-watch-ad" class="btn btn-gold btn-sm">+20 🪙</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <label class="label">Accesorios (vista previa en tu avatar)</label>
+          <div id="shop-accessories"></div>
+        </div>
+
+        <div class="card">
+          <label class="label">Marcos luminosos (vista previa)</label>
+          <div id="shop-frames"></div>
+        </div>
+
+        <div class="card">
+          <label class="label">Temáticas especiales (300 🪙)</label>
+          <div id="shop-categories"></div>
+        </div>
+
+        <div class="card">
+          <label class="label">Modos especiales (500 🪙)</label>
+          <div id="shop-modes"></div>
+        </div>
+
+        <div class="card card-vip">
+          <label class="label label-vip">
+            <span>👑 SECCIÓN VIP</span>
+            <span class="badge badge-vip">DESDE 200.000 🪙</span>
+          </label>
+          <div id="shop-vip"></div>
+        </div>
+
+        <div class="card">
+          <label class="label">Paquetes y extras (demo Google Play Billing)</label>
+          <div class="shop-item">
+            <div class="shop-left"><div class="shop-preview">🚫</div><div><div class="shop-title">Quitar anuncios obligatorios</div><div class="shop-sub">Compra única (entorno de pruebas)</div></div></div>
+            <button class="btn btn-secondary btn-sm" id="btn-demo-noads">Probar</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-left"><div class="shop-preview">💎</div><div><div class="shop-title">Paquete grande (+5.000 🪙)</div><div class="shop-sub">No cobra dinero real en pruebas</div></div></div>
+            <button class="btn btn-secondary btn-sm" id="btn-demo-pack">Probar</button>
+          </div>
+        </div>
+
+        <p class="hint-text center-text">Los créditos son virtuales: no se transfieren ni se convierten en dinero real.</p>
+      </div>
+    </section>
+
+    <!-- REVELACIÓN -->
+    <section id="screen-reveal" class="screen">
+      <div class="center-panel">
+        <span class="badge" id="reveal-progress">Jugador 1 de 4</span>
+        <h2 id="reveal-player-name" class="player-heading">Jugador 1</h2>
+        <p class="subtitle">Asegúrate de que nadie más vea tu pantalla.</p>
+
+        <div id="role-card" class="role-card hidden-role">
+          <div class="role-front">
+            <div class="mystery-icon">?</div>
+            <p>Toca para revelar tu rol</p>
+          </div>
+          <div class="role-back">
+            <span id="role-tag" class="role-tag">CIUDADANO</span>
+            <h3 id="role-main-text" class="secret-word">MESSI</h3>
+            <p id="role-sub-text" class="role-sub">Memoriza la palabra y da una pista sutil.</p>
+          </div>
+        </div>
+
+        <button id="btn-next-reveal" class="btn btn-primary mt-20" disabled>SIGUIENTE JUGADOR</button>
+      </div>
+    </section>
+
+    <!-- PISTAS -->
+    <section id="screen-clues" class="screen">
+      <header class="top-bar">
+        <span class="badge" id="round-badge">Ronda 1</span>
+        <span class="timer-pill" id="clue-timer" hidden>60s</span>
+      </header>
+      <div class="center-panel">
+        <p class="label">Categoría: <strong id="active-category">Deportes</strong></p>
+        <h2 class="player-heading">Ronda de pistas</h2>
+        <p class="subtitle">Cada jugador dice una palabra o frase corta sin revelar el secreto.</p>
+        <div id="turn-order-list" class="turn-list"></div>
+        <button id="btn-go-vote" class="btn btn-primary mt-20">IR A VOTACIÓN</button>
+      </div>
+    </section>
+
+    <!-- VOTACIÓN -->
+    <section id="screen-vote" class="screen">
+      <header class="top-bar">
+        <span class="badge" id="vote-progress">Voto 1 de 4</span>
+        <h2 id="voter-name">Turno de votar</h2>
+      </header>
+      <div class="scroll-area">
+        <p class="subtitle center-text">¿Quién crees que es el impostor?</p>
+        <div id="vote-options" class="vote-grid"></div>
+      </div>
+    </section>
+
+    <!-- RESULTADO DE VOTACIÓN -->
+    <section id="screen-vote-result" class="screen">
+      <div class="center-panel">
+        <div id="vote-result-icon" class="big-emoji">🔍</div>
+        <h2 id="vote-result-title" class="glow-title-sm">Expulsado</h2>
+        <p id="vote-result-desc" class="subtitle"></p>
+        <div id="vote-breakdown" class="card breakdown-box"></div>
+        <button id="btn-after-vote" class="btn btn-primary mt-20">CONTINUAR</button>
+      </div>
+    </section>
+
+    <!-- ÚLTIMA OPORTUNIDAD -->
+    <section id="screen-guess" class="screen">
+      <div class="center-panel">
+        <span class="badge badge-danger">ÚLTIMA OPORTUNIDAD</span>
+        <h2 class="player-heading">¡Te descubrieron!</h2>
+        <p class="subtitle">Si adivinas la palabra secreta, los impostores ganan.</p>
+        <input id="input-impostor-guess" class="input mt-12" type="text" placeholder="Escribe la palabra secreta..." autocomplete="off" />
+        <button id="btn-submit-guess" class="btn btn-primary mt-12">ADIVINAR</button>
+        <button id="btn-skip-guess" class="btn btn-ghost mt-8">Rendirse</button>
+      </div>
+    </section>
+
+    <!-- RESULTADOS FINALES -->
+    <section id="screen-results" class="screen">
+      <div class="center-panel">
+        <div class="badge">FIN DE LA PARTIDA</div>
+        <h1 id="result-title" class="glow-title-sm">¡GANAN LOS CIUDADANOS!</h1>
+        <p id="result-subtitle" class="subtitle"></p>
+        <div class="card result-summary">
+          <div class="summary-row"><span>Palabra secreta:</span><strong id="result-word">—</strong></div>
+          <div class="summary-row"><span>Pista del impostor:</span><strong id="result-clue">—</strong></div>
+          <div class="summary-row"><span>Impostor(es):</span><strong id="result-impostors">—</strong></div>
+          <div class="summary-row"><span>Recompensa:</span><strong id="result-reward">+0 🪙</strong></div>
+        </div>
+        <div class="actions-stack mt-20">
+          <button id="btn-play-again" class="btn btn-primary">JUGAR OTRA VEZ</button>
+          <button class="btn btn-secondary" data-nav="screen-home">INICIO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+    <section id="screen-stats" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Estadísticas locales</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="scroll-area" id="stats-detail-list"></div>
+      <div class="sticky-footer">
+        <button id="btn-reset-stats" class="btn btn-ghost">Reiniciar estadísticas</button>
+      </div>
+    </section>
+
+
+    <!-- MULTIJUGADOR: MENÚ -->
+    <section id="screen-mp-menu" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-home">←</button>
+        <h2>Multijugador en línea</h2>
+        <span class="badge">ETAPA 3</span>
+      </header>
+      <div class="scroll-area">
+        <div class="card center-text">
+          <div style="font-size:2.6rem;">🌐</div>
+          <h3 style="margin:8px 0 4px;">Salas públicas y privadas</h3>
+          <p class="subtitle">Juega hasta con 20 personas mediante código de invitación, moderación y micrófono voluntario.</p>
+        </div>
+        <div class="actions-stack mt-12">
+          <button class="btn btn-primary" id="btn-mp-create-private">🔒 CREAR SALA PRIVADA</button>
+          <button class="btn btn-secondary" id="btn-mp-create-public">🌍 CREAR SALA PÚBLICA</button>
+          <button class="btn btn-gold" data-nav="screen-mp-join">🔑 UNIRSE CON CÓDIGO</button>
+        </div>
+        <div class="card mt-12">
+          <label class="label">Estado del servidor</label>
+          <p class="hint-text" style="margin-top:0;">Modo simulación local activo para probar todo el flujo desde tu celular. Listo para conectar Firebase Realtime / Supabase en producción.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTIJUGADOR: UNIRSE -->
+    <section id="screen-mp-join" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" data-nav="screen-mp-menu">←</button>
+        <h2>Unirse a sala</h2>
+        <span class="spacer"></span>
+      </header>
+      <div class="scroll-area">
+        <div class="card">
+          <label class="label">Código de invitación (6 caracteres)</label>
+          <input id="input-room-code" class="input" type="text" maxlength="6" placeholder="Ej. IMP482" style="text-transform:uppercase;letter-spacing:0.15em;font-weight:800;text-align:center;" />
+          <button class="btn btn-primary mt-12" id="btn-mp-join-code">ENTRAR A LA SALA</button>
+        </div>
+        <div class="card">
+          <label class="label">Salas públicas disponibles (demo)</label>
+          <div id="mp-public-rooms"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTIJUGADOR: SALA DE ESPERA -->
+    <section id="screen-mp-lobby" class="screen">
+      <header class="top-bar">
+        <button class="icon-btn" id="btn-mp-leave">←</button>
+        <h2 id="mp-lobby-title">Sala privada</h2>
+        <span class="badge" id="mp-player-count">1/20</span>
+      </header>
+      <div class="scroll-area">
+        <div class="card">
+          <label class="label">Código de invitación</label>
+          <div class="room-code-box">
+            <span class="room-code" id="mp-room-code">------</span>
+            <button class="btn btn-secondary btn-sm" id="btn-mp-copy-code">Copiar</button>
+          </div>
+          <div class="actions-row mt-8">
+            <button class="mic-btn" id="btn-mp-mic">🎙️ Mic: OFF</button>
+            <button class="btn btn-secondary btn-sm" id="btn-mp-add-bot" style="min-height:44px;">+ Jugador demo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <label class="label">Reglas de la sala (anfitrión)</label>
+          <select id="mp-select-mode" class="input"></select>
+          <select id="mp-select-category" class="input mt-8"></select>
+          <div class="actions-row mt-8">
+            <select id="mp-select-imp" class="input">
+              <option value="1">1 impostor</option>
+              <option value="2">2 impostores</option>
+              <option value="3">3 impostores</option>
+              <option value="4">4 impostores</option>
+            </select>
+            <select id="mp-select-diff" class="input">
+              <option value="facil">Fácil</option>
+              <option value="media" selected>Media</option>
+              <option value="dificil">Difícil</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <label class="label">Jugadores conectados</label>
+          <div id="mp-players-list"></div>
+        </div>
+
+        <div class="card">
+          <label class="label">Chat rápido de sala</label>
+          <div id="mp-chat-box" class="chat-box"></div>
+          <div class="chat-input-row">
+            <input id="mp-chat-input" class="input" type="text" maxlength="80" placeholder="Escribe un mensaje..." />
+            <button id="btn-mp-send-chat" class="btn btn-primary btn-sm" style="min-height:44px;">Enviar</button>
+          </div>
+        </div>
+      </div>
+      <div class="sticky-footer">
+        <button id="btn-mp-start-match" class="btn btn-primary">INICIAR PARTIDA EN SALA</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const fmt = (n) => Number(n).toLocaleString("es-CO");
+
+    const CATEGORIES = [
+      "Todas", "Leyendas del fútbol", "Deportes", "Animales", "Frutas",
+      "Profesiones y oficios", "Países y ciudades", "Comidas y bebidas",
+      "Videojuegos", "Películas y series", "Música", "Objetos cotidianos",
+      "Tecnología", "Naturaleza", "Historia", "Ciencia", "Transporte", "Personajes famosos"
+    ];
+
+    const CATEGORY_ICONS = {
+      "Historia": "🏛️",
+      "Ciencia": "🔬",
+      "Personajes famosos": "🌟"
+    };
+
+    const PREMIUM_CATEGORIES = {
+      "Historia": 300,
+      "Ciencia": 300,
+      "Personajes famosos": 300
+    };
+
+    const MODES = [
+      { id: "classic", label: "Clásico (impostor con pista)", cost: 0, icon: "🕵️" },
+      { id: "hard", label: "Difícil (impostor sin pista)", cost: 0, icon: "💀" },
+      { id: "timed", label: "Contrarreloj (60 s por ronda)", cost: 500, icon: "⏱️" }
+    ];
+
+    const WORDS_DB = [
+      // Leyendas del fútbol (21)
+      { id: "ley_1", category: "Leyendas del fútbol", word: "Lionel Messi", clues: { facil: "Futbolista argentino muy laureado", media: "Zurdo que brilló muchos años en España", dificil: "Asociado al 10 y campeón en Qatar en 2022" } },
+      { id: "ley_2", category: "Leyendas del fútbol", word: "Cristiano Ronaldo", clues: { facil: "Delantero portugués goleador", media: "Famoso por su salto y potencia física", dificil: "Ganó el máximo torneo europeo con dos clubes distintos" } },
+      { id: "ley_3", category: "Leyendas del fútbol", word: "Pelé", clues: { facil: "Ídolo brasileño del fútbol antiguo", media: "Conocido como O Rei", dificil: "Único futbolista en levantar tres trofeos mundiales" } },
+      { id: "ley_4", category: "Leyendas del fútbol", word: "Diego Maradona", clues: { facil: "Figura histórica del fútbol argentino", media: "Brilló en Italia en los años 80", dificil: "Recordado por dos goles icónicos en un mismo partido en 1986" } },
+      { id: "ley_5", category: "Leyendas del fútbol", word: "Ronaldinho", clues: { facil: "Brasileño famoso por su alegría y regates", media: "Siempre jugaba con una gran sonrisa", dificil: "Recibió una ovación en el estadio de su máximo rival en 2005" } },
+      { id: "ley_6", category: "Leyendas del fútbol", word: "Zinedine Zidane", clues: { facil: "Mediocampista francés elegante", media: "Anotó una volea famosa en una final europea", dificil: "También ganó tres Champions seguidas como entrenador" } },
+      { id: "ley_7", category: "Leyendas del fútbol", word: "Ronaldo Nazário", clues: { facil: "Delantero brasileño conocido como El Fenómeno", media: "Usaba un corte de pelo muy famoso en 2002", dificil: "Destacó por su velocidad explosiva y definición con ambos perfiles" } },
+      { id: "ley_8", category: "Leyendas del fútbol", word: "Johan Cruyff", clues: { facil: "Leyenda del fútbol de Países Bajos", media: "Impulsó el llamado fútbol total", dificil: "Su influencia táctica marcó la historia moderna de un club catalán" } },
+      { id: "ley_9", category: "Leyendas del fútbol", word: "Neymar Jr.", clues: { facil: "Atacante brasileño habilidoso", media: "Formó un tridente histórico en España y luego jugó en Francia", dificil: "Superó la marca histórica de goles con su selección en 2023" } },
+      { id: "ley_10", category: "Leyendas del fútbol", word: "Kylian Mbappé", clues: { facil: "Delantero francés muy rápido", media: "Campeón mundial siendo muy joven", dificil: "Marcó tres goles en una final mundialista de 2022" } },
+      { id: "ley_11", category: "Leyendas del fútbol", word: "Andrés Iniesta", clues: { facil: "Mediocampista español de gran control", media: "Marcó el gol decisivo en una final mundial", dificil: "Destacaba por sus pases filtrados y su juego entre líneas" } },
+      { id: "ley_12", category: "Leyendas del fútbol", word: "Xavi Hernández", clues: { facil: "Cerebro del mediocampo español", media: "Especialista en posesión y pase corto", dificil: "Símbolo del estilo tiki-taka que dominó entre 2008 y 2012" } },
+      { id: "ley_13", category: "Leyendas del fútbol", word: "Paolo Maldini", clues: { facil: "Defensor italiano histórico", media: "Jugó toda su carrera en un mismo club de Milán", dificil: "Referente de la elegancia defensiva durante más de dos décadas" } },
+      { id: "ley_14", category: "Leyendas del fútbol", word: "Roberto Carlos", clues: { facil: "Lateral brasileño de tiro potentísimo", media: "Famoso por un tiro libre con enorme efecto en 1997", dificil: "Combinaba velocidad por la banda izquierda con una zurda temida" } },
+      { id: "ley_15", category: "Leyendas del fútbol", word: "Gianluigi Buffon", clues: { facil: "Arquero italiano legendario", media: "Campeón del mundo en 2006", dificil: "Se mantuvo compitiendo al máximo nivel por más de 25 años" } },
+      { id: "ley_16", category: "Leyendas del fútbol", word: "Luka Modrić", clues: { facil: "Mediocampista croata muy técnico", media: "Ganó el máximo premio individual en 2018", dificil: "Destaca por sus pases con el borde externo del pie" } },
+      { id: "ley_17", category: "Leyendas del fútbol", word: "Karim Benzema", clues: { facil: "Delantero francés de gran técnica", media: "Se asociaba muy bien con otros atacantes en España", dificil: "Fue el líder goleador de una campaña europea histórica en 2022" } },
+      { id: "ley_18", category: "Leyendas del fútbol", word: "Thierry Henry", clues: { facil: "Delantero francés veloz y elegante", media: "Leyenda de un club del norte de Londres", dificil: "Famoso por definir abriendo el pie hacia el segundo palo" } },
+      { id: "ley_19", category: "Leyendas del fútbol", word: "Sergio Ramos", clues: { facil: "Defensor español con mucho carácter", media: "Famoso por goles de cabeza en el último minuto", dificil: "Fue capitán durante varias conquistas europeas consecutivas" } },
+      { id: "ley_20", category: "Leyendas del fútbol", word: "Zlatan Ibrahimović", clues: { facil: "Delantero sueco alto y acróbata", media: "Jugó en ligas de Italia, España, Francia e Inglaterra", dificil: "Recordado por un gol de chilena desde muy lejos" } },
+      { id: "ley_21", category: "Leyendas del fútbol", word: "Kaká", clues: { facil: "Mediocampista brasileño elegante", media: "Brilló con un club rojinegro de Italia", dificil: "Fue el último ganador del Balón de Oro antes de una larga era dominada por dos figuras" } },
+
+      // Deportes (8)
+      { id: "dep_1", category: "Deportes", word: "Fútbol", clues: { facil: "Se juega con un balón y porterías", media: "Once contra once en una cancha grande", dificil: "La regla del fuera de juego equilibra el ataque y la defensa" } },
+      { id: "dep_2", category: "Deportes", word: "Baloncesto", clues: { facil: "Se juega con un aro alto", media: "Equipos de cinco en cancha cubierta", dificil: "La regla de los tres segundos evita ventajas en la pintura" } },
+      { id: "dep_3", category: "Deportes", word: "Tenis", clues: { facil: "Raqueta y pelota amarilla", media: "Se juega en arcilla, césped o pista dura", dificil: "Su puntuación utiliza múltiplos inusuales y términos en francés" } },
+      { id: "dep_4", category: "Deportes", word: "Natación", clues: { facil: "Deporte que se practica en el agua", media: "Tiene estilos como crol y mariposa", dificil: "La salida y el viraje definen milésimas clave en piscina olímpica" } },
+      { id: "dep_5", category: "Deportes", word: "Ciclismo", clues: { facil: "Se compite en bicicleta", media: "Famoso por carreras de montaña y etapas", dificil: "El pelotón reduce la resistencia aerodinámica mediante relevos" } },
+      { id: "dep_6", category: "Deportes", word: "Boxeo", clues: { facil: "Combate con guantes en un cuadrilátero", media: "Se divide en asaltos cronometrados", dificil: "El juego de pies y el jab marcan la distancia táctica" } },
+      { id: "dep_7", category: "Deportes", word: "Voleibol", clues: { facil: "Se pasa el balón por encima de una red", media: "Máximo tres toques por equipo", dificil: "La rotación obligatoria cambia las posiciones tras recuperar el saque" } },
+      { id: "dep_8", category: "Deportes", word: "Béisbol", clues: { facil: "Se juega con bate y guante", media: "Tiene bases en forma de diamante", dificil: "El lanzador alterna rectas y lanzamientos con efecto para engañar" } },
+
+      // Animales (8)
+      { id: "ani_1", category: "Animales", word: "Elefante", clues: { facil: "Animal con trompa", media: "Animal terrestre de gran tamaño", dificil: "Se comunica mediante sonidos de muy baja frecuencia" } },
+      { id: "ani_2", category: "Animales", word: "Pingüino", clues: { facil: "Ave que no vuela y vive en el frío", media: "Usa sus alas como aletas bajo el agua", dificil: "Suele desplazarse deslizándose sobre el abdomen en el hielo" } },
+      { id: "ani_3", category: "Animales", word: "Camaleón", clues: { facil: "Reptil que cambia de color", media: "Tiene una lengua muy rápida y larga", dificil: "Sus ojos se mueven de forma independiente" } },
+      { id: "ani_4", category: "Animales", word: "Delfín", clues: { facil: "Mamífero marino muy inteligente", media: "Se comunica con silbidos y saltos", dificil: "Utiliza ecolocalización para orientarse en aguas turbias" } },
+      { id: "ani_5", category: "Animales", word: "Águila", clues: { facil: "Ave rapaz de gran tamaño", media: "Planea a mucha altura buscando presas", dificil: "Su visión puede distinguir detalles finos a varios kilómetros" } },
+      { id: "ani_6", category: "Animales", word: "Cóndor", clues: { facil: "Ave enorme de los Andes", media: "Planea aprovechando corrientes térmicas", dificil: "Posee una de las mayores envergaduras entre las aves terrestres" } },
+      { id: "ani_7", category: "Animales", word: "Pulpo", clues: { facil: "Animal marino con ocho brazos", media: "Expulsa tinta para defenderse", dificil: "Cuenta con tres corazones y gran capacidad de camuflaje" } },
+      { id: "ani_8", category: "Animales", word: "Canguro", clues: { facil: "Animal que salta con fuerza", media: "Lleva a sus crías en una bolsa", dificil: "Sus tendones elásticos almacenan energía en cada salto" } },
+
+      // Frutas (8)
+      { id: "fru_1", category: "Frutas", word: "Sandía", clues: { facil: "Verde por fuera y roja por dentro", media: "Muy refrescante y con semillas oscuras", dificil: "Más del noventa por ciento de su composición es agua" } },
+      { id: "fru_2", category: "Frutas", word: "Aguacate", clues: { facil: "Fruto verde y cremoso", media: "Base principal de una salsa mexicana famosa", dificil: "Botánicamente es una baya de una sola semilla grande" } },
+      { id: "fru_3", category: "Frutas", word: "Mango", clues: { facil: "Fruta tropical dulce y amarilla", media: "Tiene una semilla plana y fibrosa", dificil: "Pertenece a la misma familia botánica que el anacardo" } },
+      { id: "fru_4", category: "Frutas", word: "Fresa", clues: { facil: "Fruta roja y pequeña con semillas por fuera", media: "Muy usada en postres y batidos", dificil: "En realidad lo que comemos es el receptáculo engrosado de la flor" } },
+      { id: "fru_5", category: "Frutas", word: "Piña", clues: { facil: "Fruta tropical con corona de hojas", media: "Su cáscara es dura y rugosa", dificil: "Contiene una enzima capaz de descomponer proteínas" } },
+      { id: "fru_6", category: "Frutas", word: "Maracuyá", clues: { facil: "Fruta ácida y aromática de pulpa amarilla", media: "Muy popular en jugos y postres tropicales", dificil: "Crece en una enredadera de la familia de las pasifloras" } },
+      { id: "fru_7", category: "Frutas", word: "Uva", clues: { facil: "Fruta pequeña que crece en racimos", media: "Puede ser verde o morada", dificil: "Es la materia prima fundamental de la viticultura" } },
+      { id: "fru_8", category: "Frutas", word: "Lulo", clues: { facil: "Fruta cítrica muy usada en jugos en Colombia", media: "Es anaranjada por fuera y verde por dentro", dificil: "Su nombre científico está relacionado con el sabor ácido tropical" } },
+
+      // Profesiones y oficios (7)
+      { id: "pro_1", category: "Profesiones y oficios", word: "Bombero", clues: { facil: "Apaga incendios", media: "Usa equipo resistente al calor extremo", dificil: "Interviene tanto en rescates técnicos como en materiales peligrosos" } },
+      { id: "pro_2", category: "Profesiones y oficios", word: "Arquitecto", clues: { facil: "Diseña edificios", media: "Trabaja con planos y maquetas", dificil: "Combina cálculo estructural, normativa urbana y estética espacial" } },
+      { id: "pro_3", category: "Profesiones y oficios", word: "Astronauta", clues: { facil: "Viaja al espacio", media: "Entrena en condiciones de microgravedad", dificil: "Debe adaptarse a ciclos orbitales de múltiples amaneceres diarios" } },
+      { id: "pro_4", category: "Profesiones y oficios", word: "Chef", clues: { facil: "Cocina profesionalmente en restaurantes", media: "Dirige la preparación de menús completos", dificil: "Coordina tiempos térmicos, emplatado y control de costos de cocina" } },
+      { id: "pro_5", category: "Profesiones y oficios", word: "Piloto", clues: { facil: "Conduce aeronaves", media: "Se comunica con la torre de control", dificil: "Monitorea instrumentos de navegación y meteorología en altura" } },
+      { id: "pro_6", category: "Profesiones y oficios", word: "Ingeniero civil", clues: { facil: "Construye puentes, vías y edificios", media: "Analiza suelos, materiales y estructuras", dificil: "Aplica estática y resistencia de materiales para garantizar estabilidad" } },
+      { id: "pro_7", category: "Profesiones y oficios", word: "Barbero", clues: { facil: "Corta cabello y arregla barba", media: "Usa tijeras, máquina y navaja", dificil: "Domina degradados precisos y simetría facial" } },
+
+      // Países y ciudades (8)
+      { id: "pai_1", category: "Países y ciudades", word: "Japón", clues: { facil: "País asiático de islas", media: "Famoso por trenes bala y tecnología", dificil: "Su arquitectura tradicional suele contemplar sismos frecuentes" } },
+      { id: "pai_2", category: "Países y ciudades", word: "Colombia", clues: { facil: "País sudamericano con dos océanos", media: "Reconocido por su café y biodiversidad", dificil: "Tres cordilleras principales atraviesan su territorio" } },
+      { id: "pai_3", category: "Países y ciudades", word: "París", clues: { facil: "Ciudad europea muy turística", media: "La atraviesa un río famoso", dificil: "Su trazado moderno tuvo grandes bulevares diseñados en el siglo XIX" } },
+      { id: "pai_4", category: "Países y ciudades", word: "México", clues: { facil: "País de Norteamérica con pirámides antiguas", media: "Famoso por su gastronomía picante y música regional", dificil: "Su capital se levantó sobre el antiguo lecho de un sistema lacustre" } },
+      { id: "pai_5", category: "Países y ciudades", word: "Roma", clues: { facil: "Ciudad italiana con monumentos antiguos", media: "Sede de un famoso anfiteatro de piedra", dificil: "Conserva acueductos y vías construidas hace más de dos milenios" } },
+      { id: "pai_6", category: "Países y ciudades", word: "Argentina", clues: { facil: "País sudamericano muy futbolero", media: "Famoso por el tango y la Patagonia", dificil: "Combina grandes llanuras agrícolas con picos andinos muy altos" } },
+      { id: "pai_7", category: "Países y ciudades", word: "Tokio", clues: { facil: "Capital japonesa enorme y moderna", media: "Famosa por sus luces de neón y metro puntual", dificil: "Es el núcleo urbano con mayor población metropolitana del planeta" } },
+      { id: "pai_8", category: "Países y ciudades", word: "Brasil", clues: { facil: "El país más grande de Sudamérica", media: "Famoso por el carnaval y el fútbol", dificil: "Alberga la mayor parte de una extensa selva tropical" } },
+
+      // Comidas y bebidas (8)
+      { id: "com_1", category: "Comidas y bebidas", word: "Pizza", clues: { facil: "Masa horneada con salsa y queso", media: "Se corta en porciones triangulares", dificil: "Su variante napolitana tiene certificación tradicional" } },
+      { id: "com_2", category: "Comidas y bebidas", word: "Café", clues: { facil: "Bebida oscura que despierta", media: "Se prepara moliendo granos tostados", dificil: "Su perfil de sabor depende mucho de la altitud de cultivo" } },
+      { id: "com_3", category: "Comidas y bebidas", word: "Tacos", clues: { facil: "Tortilla doblada con relleno", media: "Muy popular en puestos callejeros de México", dificil: "Suele servirse acompañado de salsas y limón al gusto" } },
+      { id: "com_4", category: "Comidas y bebidas", word: "Sushi", clues: { facil: "Comida japonesa con arroz y pescado", media: "Suele enrollarse en alga seca", dificil: "Su elemento esencial es el arroz sazonado con vinagre" } },
+      { id: "com_5", category: "Comidas y bebidas", word: "Hamburguesa", clues: { facil: "Pan redondo con carne adentro", media: "Se acompaña con queso, lechuga y salsa", dificil: "La reacción de Maillard en la plancha define su costra aromática" } },
+      { id: "com_6", category: "Comidas y bebidas", word: "Arepa", clues: { facil: "Disco de masa de maíz típico en Colombia y Venezuela", media: "Se come asada o frita con queso o relleno", dificil: "Su textura varía según el uso de maíz trillado o harina precocida" } },
+      { id: "com_7", category: "Comidas y bebidas", word: "Empanada", clues: { facil: "Masa rellena en forma de media luna", media: "Puede ser frita u horneada", dificil: "Cambia radicalmente de masa y relleno según cada región" } },
+      { id: "com_8", category: "Comidas y bebidas", word: "Bandeja paisa", clues: { facil: "Plato típico abundante de Colombia", media: "Lleva fríjoles, arroz, huevo y otros acompañantes", dificil: "Combina múltiples técnicas de cocción en un solo servicio tradicional" } },
+
+      // Videojuegos (8)
+      { id: "vid_1", category: "Videojuegos", word: "Minecraft", clues: { facil: "Juego de bloques y construcción", media: "Tiene modo supervivencia y creativo", dificil: "Genera mundos procedurales a partir de una semilla numérica" } },
+      { id: "vid_2", category: "Videojuegos", word: "Halo", clues: { facil: "Disparos espaciales en primera persona", media: "Soldado con armadura avanzada", dificil: "Su trama gira en torno a megaestructuras en forma de anillo" } },
+      { id: "vid_3", category: "Videojuegos", word: "Fortnite", clues: { facil: "Supervivencia en una isla con tormenta", media: "Combina disparos con construcción rápida", dificil: "Evoluciona mediante temporadas y eventos en vivo" } },
+      { id: "vid_4", category: "Videojuegos", word: "FIFA", clues: { facil: "Videojuego de fútbol muy conocido", media: "Permite jugar con clubes y selecciones", dificil: "Incorpora licencias oficiales de ligas y modos competitivos de cartas" } },
+      { id: "vid_5", category: "Videojuegos", word: "GTA", clues: { facil: "Mundo abierto con autos y misiones", media: "Ambientado en ciudades ficticias urbanas", dificil: "Mezcla sátira cultural con narrativa criminal interactiva" } },
+      { id: "vid_6", category: "Videojuegos", word: "Free Fire", clues: { facil: "Battle royale muy popular en celular", media: "Partidas rápidas de alrededor de diez minutos", dificil: "Incluye habilidades activas y pasivas ligadas a personajes" } },
+      { id: "vid_7", category: "Videojuegos", word: "Roblox", clues: { facil: "Plataforma con miles de minijuegos", media: "Avatares cúbicos personalizables", dificil: "Permite a los usuarios crear experiencias con su propio motor y lenguaje" } },
+      { id: "vid_8", category: "Videojuegos", word: "Call of Duty", clues: { facil: "Saga famosa de disparos", media: "Tiene modos multijugador y campaña militar", dificil: "Su modo de supervivencia masiva popularizó el descenso táctico en mapa amplio" } },
+
+      // Películas y series (7)
+      { id: "pel_1", category: "Películas y series", word: "Titanic", clues: { facil: "Barco famoso en una película", media: "Historia de amor en un viaje transatlántico", dificil: "Una gran producción de 1997 rompió récords de taquilla" } },
+      { id: "pel_2", category: "Películas y series", word: "Breaking Bad", clues: { facil: "Serie sobre un profesor de química", media: "Se desarrolla en un entorno desértico de EE. UU.", dificil: "Muestra la transformación gradual de su protagonista hacia la ilegalidad" } },
+      { id: "pel_3", category: "Películas y series", word: "Avengers", clues: { facil: "Grupo de superhéroes del cine", media: "Defienden el universo de un villano morado", dificil: "Consolidó un modelo de narrativa cinematográfica interconectada" } },
+      { id: "pel_4", category: "Películas y series", word: "Stranger Things", clues: { facil: "Serie de misterio con niños en los 80", media: "Ocurre en un pueblo con un laboratorio secreto", dificil: "Combina sintetizadores retro con una dimensión paralela invertida" } },
+      { id: "pel_5", category: "Películas y series", word: "Toy Story", clues: { facil: "Película animada sobre juguetes vivos", media: "Protagonizada por un vaquero y un guardián espacial", dificil: "Fue el primer largometraje animado completamente por computadora" } },
+      { id: "pel_6", category: "Películas y series", word: "Shrek", clues: { facil: "Ogro verde de película animada", media: "Vive en un pantano y habla con un burro", dificil: "Parodia los clichés clásicos de los cuentos de hadas tradicionales" } },
+      { id: "pel_7", category: "Películas y series", word: "Avatar", clues: { facil: "Película de seres azules en otro planeta", media: "Destaca por sus efectos visuales y selva luminosa", dificil: "Plantea un conflicto entre explotación minera y equilibrio ecológico" } },
+
+      // Música (7)
+      { id: "mus_1", category: "Música", word: "Guitarra", clues: { facil: "Instrumento de seis cuerdas", media: "Puede ser acústica o eléctrica", dificil: "La resonancia depende del cuerpo o de pastillas electromagnéticas" } },
+      { id: "mus_2", category: "Música", word: "Batería", clues: { facil: "Se toca con baquetas", media: "Marca el ritmo en una banda", dificil: "Combina percusión afinada y platillos metálicos" } },
+      { id: "mus_3", category: "Música", word: "Piano", clues: { facil: "Instrumento con teclas blancas y negras", media: "Se usa en música clásica y moderna", dificil: "Pequeños macillos internos golpean cuerdas tensadas al presionar" } },
+      { id: "mus_4", category: "Música", word: "Acordeón", clues: { facil: "Se estira y se comprime para sonar", media: "Clave en varios géneros folclóricos y tropicales", dificil: "El aire impulsado por un fuelle hace vibrar lengüetas metálicas" } },
+      { id: "mus_5", category: "Música", word: "Trompeta", clues: { facil: "Instrumento metálico de viento", media: "Tiene tres pistones para cambiar notas", dificil: "La altura del sonido también varía según la tensión de los labios" } },
+      { id: "mus_6", category: "Música", word: "Micrófono", clues: { facil: "Sirve para amplificar la voz", media: "Indispensable en conciertos y estudios", dificil: "Convierte ondas de presión acústica en señales eléctricas" } },
+      { id: "mus_7", category: "Música", word: "Vallenato", clues: { facil: "Género musical tradicional de Colombia", media: "Suele llevar acordeón, caja y guacharaca", dificil: "Incluye cuatro aires clásicos con distintos patrones rítmicos" } },
+
+      // Objetos cotidianos (7)
+      { id: "obj_1", category: "Objetos cotidianos", word: "Espejo", clues: { facil: "Refleja tu imagen", media: "Suele estar en el baño o la habitación", dificil: "Invierte la profundidad aparente sobre su superficie" } },
+      { id: "obj_2", category: "Objetos cotidianos", word: "Paraguas", clues: { facil: "Protege de la lluvia", media: "Se pliega cuando no se usa", dificil: "Funciona gracias a varillas tensadas radialmente" } },
+      { id: "obj_3", category: "Objetos cotidianos", word: "Reloj", clues: { facil: "Mide el tiempo", media: "Puede ir en la muñeca o en la pared", dificil: "Los modelos de cuarzo dependen de la vibración de un cristal" } },
+      { id: "obj_4", category: "Objetos cotidianos", word: "Llave", clues: { facil: "Sirve para abrir cerraduras", media: "Suele llevarse en un anillo con otras", dificil: "Su perfil dentado alinea pernos internos a una altura exacta" } },
+      { id: "obj_5", category: "Objetos cotidianos", word: "Mochila", clues: { facil: "Bolso que se carga en la espalda", media: "Muy común para ir al colegio o viajar", dificil: "Distribuye el peso sobre ambos hombros mediante correas simétricas" } },
+      { id: "obj_6", category: "Objetos cotidianos", word: "Audífonos", clues: { facil: "Permiten escuchar música en privado", media: "Van sobre o dentro de los oídos", dificil: "Algunos modelos emplean cancelación activa mediante ondas opuestas" } },
+      { id: "obj_7", category: "Objetos cotidianos", word: "Linterna", clues: { facil: "Da luz portátil en la oscuridad", media: "Funciona con pilas o batería recargable", dificil: "Un reflector parabólico concentra el haz luminoso hacia adelante" } },
+
+      // Tecnología (7)
+      { id: "tec_1", category: "Tecnología", word: "Smartphone", clues: { facil: "Teléfono con pantalla táctil", media: "Lleva cámara, apps y conexión a internet", dificil: "Integra múltiples sensores inerciales en un espacio mínimo" } },
+      { id: "tec_2", category: "Tecnología", word: "Wi-Fi", clues: { facil: "Internet sin cables", media: "Lo distribuye un enrutador en casa", dificil: "Opera mediante ondas de radio en bandas de frecuencia específicas" } },
+      { id: "tec_3", category: "Tecnología", word: "Bluetooth", clues: { facil: "Conecta audífonos sin cables", media: "Alcance corto entre dispositivos cercanos", dificil: "Utiliza saltos de frecuencia para reducir interferencias en 2,4 GHz" } },
+      { id: "tec_4", category: "Tecnología", word: "Dron", clues: { facil: "Pequeño vehículo volador controlado a distancia", media: "Muy usado para grabar video aéreo", dificil: "Un controlador de vuelo ajusta sus motores decenas de veces por segundo" } },
+      { id: "tec_5", category: "Tecnología", word: "Laptop", clues: { facil: "Computadora portátil que se pliega", media: "Tiene teclado, pantalla y batería integrados", dificil: "Equilibra disipación térmica con bajo consumo en formato compacto" } },
+      { id: "tec_6", category: "Tecnología", word: "Inteligencia artificial", clues: { facil: "Programas capaces de aprender y responder", media: "Se usa en asistentes virtuales y recomendaciones", dificil: "Entrena modelos matemáticos sobre grandes volúmenes de datos" } },
+      { id: "tec_7", category: "Tecnología", word: "Router", clues: { facil: "Equipo que reparte internet en una casa", media: "Tiene luces pequeñas y antenas", dificil: "Gestiona el enrutamiento de paquetes entre redes locales y externas" } },
+
+      // Naturaleza (7)
+      { id: "nat_1", category: "Naturaleza", word: "Volcán", clues: { facil: "Montaña que expulsa lava", media: "Genera ceniza y fumarolas", dificil: "Suele formarse cerca de límites de placas tectónicas" } },
+      { id: "nat_2", category: "Naturaleza", word: "Arcoíris", clues: { facil: "Franja de colores en el cielo", media: "Aparece cuando hay sol y lluvia", dificil: "Surge por la refracción y dispersión de la luz en gotas" } },
+      { id: "nat_3", category: "Naturaleza", word: "Relámpago", clues: { facil: "Destello de luz en una tormenta", media: "Suele aparecer antes de un trueno", dificil: "Es una descarga eléctrica generada por separación de cargas en nubes" } },
+      { id: "nat_4", category: "Naturaleza", word: "Glaciar", clues: { facil: "Gran masa de hielo en movimiento", media: "Se forma en zonas muy frías o altas", dificil: "Moldea valles al erosionar lentamente la roca subyacente" } },
+      { id: "nat_5", category: "Naturaleza", word: "Desierto", clues: { facil: "Lugar muy seco con poca lluvia", media: "Suele tener grandes cambios de temperatura", dificil: "Su escasa humedad impide retener el calor durante la noche" } },
+      { id: "nat_6", category: "Naturaleza", word: "Cascada", clues: { facil: "Agua que cae desde una altura", media: "Común en ríos de montaña", dificil: "Su energía potencial se transforma en energía cinética al descender" } },
+      { id: "nat_7", category: "Naturaleza", word: "Laguna", clues: { facil: "Cuerpo de agua rodeado de tierra", media: "Más pequeña que un mar y suele ser dulce", dificil: "Actúa como reservorio hídrico clave en ecosistemas de montaña" } },
+
+      // Historia (6)
+      { id: "his_1", category: "Historia", word: "Pirámides", clues: { facil: "Grandes construcciones triangulares antiguas", media: "Famosas en el norte de África", dificil: "Sirvieron como monumentos funerarios para antiguos gobernantes" } },
+      { id: "his_2", category: "Historia", word: "Imprenta", clues: { facil: "Máquina antigua para hacer libros", media: "Aceleró la difusión del conocimiento", dificil: "Su versión de tipos móviles transformó Europa en el siglo XV" } },
+      { id: "his_3", category: "Historia", word: "Coliseo", clues: { facil: "Anfiteatro romano antiguo", media: "Escenario de combates históricos", dificil: "Su sistema subterráneo permitía elevar decorados y compuertas" } },
+      { id: "his_4", category: "Historia", word: "Vikingos", clues: { facil: "Navegantes guerreros del norte de Europa", media: "Usaban barcos largos con vela cuadrada", dificil: "Alcanzaron costas del Atlántico Norte siglos antes del siglo XV" } },
+      { id: "his_5", category: "Historia", word: "Samurái", clues: { facil: "Guerrero tradicional de Japón", media: "Usaba armadura laminar y espada curva", dificil: "Seguía un estricto código de conducta ligado al servicio feudal" } },
+      { id: "his_6", category: "Historia", word: "Muralla China", clues: { facil: "Enorme construcción antigua de defensa", media: "Se extiende por miles de kilómetros en Asia", dificil: "Fue ampliada y reforzada durante varias dinastías imperiales" } },
+
+      // Ciencia (6)
+      { id: "cie_1", category: "Ciencia", word: "Gravedad", clues: { facil: "Hace que las cosas caigan", media: "Mantiene a los planetas en órbita", dificil: "Puede describirse como curvatura del espacio-tiempo" } },
+      { id: "cie_2", category: "Ciencia", word: "Microscopio", clues: { facil: "Permite ver cosas muy pequeñas", media: "Común en laboratorios de biología", dificil: "Amplifica mediante lentes ópticas o haces de electrones" } },
+      { id: "cie_3", category: "Ciencia", word: "Átomo", clues: { facil: "Unidad básica de la materia", media: "Tiene un núcleo con partículas alrededor", dificil: "La mayor parte de su volumen es espacio vacío" } },
+      { id: "cie_4", category: "Ciencia", word: "ADN", clues: { facil: "Contiene la información genética", media: "Tiene forma de doble hélice", dificil: "Se organiza mediante pares específicos de bases nitrogenadas" } },
+      { id: "cie_5", category: "Ciencia", word: "Telescopio", clues: { facil: "Sirve para observar estrellas y planetas", media: "Amplía objetos muy lejanos del cielo", dificil: "Reúne mayor cantidad de luz mediante espejos o lentes primarias" } },
+      { id: "cie_6", category: "Ciencia", word: "Electricidad", clues: { facil: "Energía que enciende luces y equipos", media: "Viaja por cables conductores", dificil: "Surge del flujo ordenado de cargas a través de una diferencia de potencial" } },
+
+      // Transporte (6)
+      { id: "tra_1", category: "Transporte", word: "Submarino", clues: { facil: "Vehículo que va bajo el agua", media: "Usa periscopio o sonar", dificil: "Controla su flotabilidad llenando o vaciando tanques de lastre" } },
+      { id: "tra_2", category: "Transporte", word: "Helicóptero", clues: { facil: "Aeronave con hélices arriba", media: "Puede despegar verticalmente", dificil: "Necesita compensar el par motor con un rotor auxiliar o coaxial" } },
+      { id: "tra_3", category: "Transporte", word: "Tren", clues: { facil: "Viaja sobre rieles metálicos", media: "Tiene varios vagones unidos", dificil: "Su baja fricción de rodadura lo hace muy eficiente para carga pesada" } },
+      { id: "tra_4", category: "Transporte", word: "Globo aerostático", clues: { facil: "Vuela con una canasta debajo", media: "Usa aire caliente para elevarse", dificil: "Depende en gran medida de las corrientes de viento para dirigirse" } },
+      { id: "tra_5", category: "Transporte", word: "Motocicleta", clues: { facil: "Vehículo motorizado de dos ruedas", media: "Se conduce con casco y manillar", dificil: "La estabilidad en curva depende del contramanillar y la inclinación" } },
+      { id: "tra_6", category: "Transporte", word: "Crucero", clues: { facil: "Barco muy grande de pasajeros", media: "Tiene restaurantes y piscinas a bordo", dificil: "Funciona como una ciudad flotante con rutas turísticas programadas" } },
+
+      // Personajes famosos (6)
+      { id: "per_1", category: "Personajes famosos", word: "Einstein", clues: { facil: "Científico famoso de cabello alborotado", media: "Asociado a una fórmula muy conocida", dificil: "Explicó el efecto fotoeléctrico y la relatividad" } },
+      { id: "per_2", category: "Personajes famosos", word: "Frida Kahlo", clues: { facil: "Pintora mexicana reconocida", media: "Hizo muchos autorretratos coloridos", dificil: "Su obra reflejó tanto identidad cultural como experiencias personales" } },
+      { id: "per_3", category: "Personajes famosos", word: "Leonardo da Vinci", clues: { facil: "Artista e inventor del Renacimiento", media: "Pintó un retrato muy famoso con sonrisa enigmática", dificil: "Diseñó cuadernos con estudios de anatomía y máquinas voladoras" } },
+      { id: "per_4", category: "Personajes famosos", word: "Nikola Tesla", clues: { facil: "Inventor ligado a la electricidad", media: "Impulsó el uso de corriente alterna", dificil: "Patentó múltiples sistemas de transmisión inalámbrica y motores polifásicos" } },
+      { id: "per_5", category: "Personajes famosos", word: "Shakira", clues: { facil: "Cantante colombiana famosa mundialmente", media: "Conocida por mezclar pop, rock y ritmos latinos", dificil: "Participó en múltiples ceremonias musicales de torneos mundiales" } },
+      { id: "per_6", category: "Personajes famosos", word: "Gabriel García Márquez", clues: { facil: "Escritor colombiano premio Nobel", media: "Creador de un pueblo literario muy famoso", dificil: "Máximo referente latinoamericano del realismo mágico" } }
+    ];
+
+    const AVATAR_OPTS = {
+      frames: [
+        { id: "classic", label: "Clásico", cost: 0, vip: false },
+        { id: "neon", label: "Neón Azul", cost: 200, vip: false },
+        { id: "fire", label: "Fuego", cost: 300, vip: false },
+        { id: "emerald", label: "Esmeralda", cost: 350, vip: false },
+        { id: "gold_vip", label: "Oro Imperial VIP", cost: 220000, vip: true }
+      ],
+      bg: ["#1e1b4b", "#311042", "#0f2f4a", "#1f2937", "#3b0764", "#064e3b", "#450a0a", "#172554", "#0c0a09"],
+      skin: ["#fde0c5", "#f5cba7", "#e0ac69", "#c68642", "#a5693d", "#8d5524", "#5c3818"],
+      outfit: [
+        { id: "tshirt", label: "Camiseta" },
+        { id: "jersey", label: "Fútbol" },
+        { id: "hoodie", label: "Sudadera" },
+        { id: "suit", label: "Traje" }
+      ],
+      shirt: ["#7c3aed", "#2563eb", "#0ea5e9", "#f43f5e", "#10b981", "#f59e0b", "#ec4899", "#334155", "#f8fafc"],
+      hairColor: ["#18181b", "#451a03", "#92400e", "#eab308", "#dc2626", "#7c3aed", "#38bdf8", "#f8fafc", "#ec4899"],
+      hair: [
+        { id: "none", label: "Rapado" },
+        { id: "short", label: "Corto" },
+        { id: "spiky", label: "Puntas" },
+        { id: "long", label: "Largo" },
+        { id: "bob", label: "Bob" },
+        { id: "curly", label: "Rizado" },
+        { id: "mohawk", label: "Cresta" },
+        { id: "cap", label: "Gorra" }
+      ],
+      beard: [
+        { id: "none", label: "Ninguna" },
+        { id: "mustache", label: "Bigote" },
+        { id: "goatee", label: "Candado" },
+        { id: "full", label: "Completa" }
+      ],
+      face: [
+        { id: "smile", label: "Feliz" },
+        { id: "serious", label: "Serio" },
+        { id: "wink", label: "Guiño" },
+        { id: "smirk", label: "Misterio" },
+        { id: "surprised", label: "Sorpresa" },
+        { id: "angry", label: "Intenso" },
+        { id: "cool", label: "Seguro" }
+      ],
+      accessories: [
+        { id: "none", label: "Ninguno", cost: 0, vip: false },
+        { id: "glasses", label: "Gafas", cost: 0, vip: false },
+        { id: "sunglasses", label: "Gafas oscuras", cost: 200, vip: false },
+        { id: "headphones", label: "Audífonos", cost: 250, vip: false },
+        { id: "mask", label: "Antifaz", cost: 300, vip: false },
+        { id: "scarf", label: "Bufanda", cost: 350, vip: false },
+        { id: "bandana", label: "Cinta deportiva", cost: 400, vip: false },
+        { id: "crown", label: "Corona", cost: 450, vip: false },
+        { id: "halo_vip", label: "Halo Celestial VIP", cost: 200000, vip: true },
+        { id: "cyber_visor", label: "Visor Láser VIP", cost: 250000, vip: true },
+        { id: "diamond_crown", label: "Corona Diamante VIP", cost: 350000, vip: true },
+        { id: "neon_aura", label: "Aura Suprema VIP", cost: 500000, vip: true }
+      ]
+    };
+
+    const GOALS = [
+      { id: "g1", title: "Primera partida", target: 1, reward: 30, type: "gamesPlayed" },
+      { id: "g2", title: "Veterano (5 partidas)", target: 5, reward: 80, type: "gamesPlayed" },
+      { id: "g3", title: "Leyenda local (15 partidas)", target: 15, reward: 200, type: "gamesPlayed" },
+      { id: "g4", title: "Ciudadano ejemplar (3 victorias)", target: 3, reward: 60, type: "citizenWins" },
+      { id: "g5", title: "Impostor astuto (3 victorias)", target: 3, reward: 80, type: "impostorWins" }
+    ];
+
+    const STORAGE_KEY = "el_impostor_data_v1";
+    const DEFAULT_DATA = {
+      stats: { gamesPlayed: 0, citizenWins: 0, impostorWins: 0, timesImpostor: 0 },
+      recentWords: [],
+      recentImpostorIndices: [],
+      settings: { vibrate: true, sound: true },
+      lastDailyDate: "",
+      profile: {
+        username: "Jugador",
+        xp: 0,
+        credits: 250,
+        avatar: {
+          frame: "classic",
+          bg: "#1e1b4b",
+          skin: "#e0ac69",
+          outfit: "jersey",
+          shirt: "#7c3aed",
+          hairColor: "#18181b",
+          hair: "short",
+          beard: "none",
+          face: "smirk",
+          accessory: "none"
+        }
+      },
+      unlocks: {
+        accessories: ["none", "glasses"],
+        frames: ["classic"],
+        categories: [],
+        modes: ["classic", "hard"]
+      },
+      claimedGoals: []
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const p = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+          ...p,
+          stats: { ...DEFAULT_DATA.stats, ...(p.stats || {}) },
+          settings: { ...DEFAULT_DATA.settings, ...(p.settings || {}) },
+          profile: {
+            ...DEFAULT_DATA.profile,
+            ...(p.profile || {}),
+            avatar: { ...DEFAULT_DATA.profile.avatar, ...(p.profile?.avatar || {}) }
+          },
+          unlocks: {
+            accessories: [...new Set([...DEFAULT_DATA.unlocks.accessories, ...(p.unlocks?.accessories || [])])],
+            frames: [...new Set([...DEFAULT_DATA.unlocks.frames, ...(p.unlocks?.frames || [])])],
+            categories: p.unlocks?.categories || [],
+            modes: [...new Set([...DEFAULT_DATA.unlocks.modes, ...(p.unlocks?.modes || [])])]
+          },
+          claimedGoals: p.claimedGoals || []
+        };
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+    function vibrate(ms = 35) {
+      try {
+        if (loadData().settings.vibrate && navigator.vibrate) navigator.vibrate(ms);
+      } catch {}
+    }
+
+    // --- MOTOR DE SONIDO (Web Audio API) ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function tone(ctx, freq, startOffset, duration, type = "sine", vol = 0.09, endFreq = null) {
+      const t0 = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(endFreq, 20), t0 + duration);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    }
+
+    function playSound(name) {
+      if (!loadData().settings.sound) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      switch (name) {
+        case "click":
+          tone(ctx, 520, 0, 0.06, "triangle", 0.06, 380);
+          break;
+        case "vote":
+          tone(ctx, 440, 0, 0.07, "sine", 0.08, 660);
+          break;
+        case "reveal":
+          tone(ctx, 523.25, 0, 0.14, "sine", 0.09);
+          tone(ctx, 659.25, 0.09, 0.22, "triangle", 0.08);
+          break;
+        case "impostor":
+          tone(ctx, 196, 0, 0.28, "sawtooth", 0.07, 130);
+          tone(ctx, 146.83, 0.08, 0.32, "square", 0.045, 98);
+          break;
+        case "expel":
+          tone(ctx, 300, 0, 0.22, "sawtooth", 0.08, 95);
+          break;
+        case "tick":
+          tone(ctx, 880, 0, 0.05, "square", 0.04);
+          break;
+        case "coin":
+          tone(ctx, 987.77, 0, 0.08, "sine", 0.09);
+          tone(ctx, 1318.5, 0.07, 0.18, "sine", 0.09);
+          break;
+        case "win":
+          tone(ctx, 523.25, 0, 0.12, "triangle", 0.1);
+          tone(ctx, 659.25, 0.1, 0.12, "triangle", 0.1);
+          tone(ctx, 783.99, 0.2, 0.14, "triangle", 0.1);
+          tone(ctx, 1046.5, 0.32, 0.32, "sine", 0.11);
+          break;
+        case "lose":
+          tone(ctx, 392, 0, 0.18, "sawtooth", 0.06, 330);
+          tone(ctx, 293.66, 0.18, 0.22, "sawtooth", 0.06, 220);
+          tone(ctx, 196, 0.38, 0.36, "sawtooth", 0.06, 130);
+          break;
+        case "error":
+          tone(ctx, 220, 0, 0.09, "square", 0.05, 160);
+          tone(ctx, 180, 0.09, 0.12, "square", 0.05, 130);
+          break;
+      }
+    }
+
+    function getLevelInfo(xp) {
+      return { level: Math.floor(xp / 100) + 1, inLevel: xp % 100, pct: xp % 100 };
+    }
+
+    function renderAvatarSVG(av) {
+      const hc = av.hairColor || "#18181b";
+      let auraSvg = "";
+      if (av.accessory === "neon_aura") {
+        auraSvg = `<circle cx="50" cy="48" r="40" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.75"/>
+                   <circle cx="50" cy="48" r="34" fill="none" stroke="#fbbf24" stroke-width="2" opacity="0.85"/>`;
+      }
+
+      let outfitSvg = `<circle cx="50" cy="50" r="34" fill="${av.shirt}" transform="translate(0,38)"/>`;
+      if (av.outfit === "jersey") {
+        outfitSvg += `<rect x="40" y="72" width="6" height="28" fill="#ffffff" opacity="0.28"/>
+                      <rect x="54" y="72" width="6" height="28" fill="#ffffff" opacity="0.28"/>
+                      <path d="M40 72 Q50 81 60 72" fill="none" stroke="#f8fafc" stroke-width="3"/>`;
+      }
+      if (av.outfit === "hoodie") {
+        outfitSvg += `<path d="M35 72 Q50 86 65 72" fill="none" stroke="#0f172a" stroke-width="3" opacity="0.4"/>
+                      <line x1="45" y1="78" x2="45" y2="94" stroke="#f8fafc" stroke-width="2"/>
+                      <line x1="55" y1="78" x2="55" y2="94" stroke="#f8fafc" stroke-width="2"/>`;
+      }
+      if (av.outfit === "suit") {
+        outfitSvg += `<polygon points="41,72 50,92 59,72" fill="#f8fafc"/>
+                      <polygon points="48,74 52,74 51,92 49,92" fill="#f43f5e"/>`;
+      }
+
+      let hairSvg = "";
+      if (av.hair === "short") hairSvg = `<path d="M24 44 C24 22, 76 22, 76 44 C70 33, 30 33, 24 44 Z" fill="${hc}"/>`;
+      if (av.hair === "spiky") hairSvg = `<path d="M24 44 L28 24 L40 32 L50 18 L60 32 L72 22 L76 44 Z" fill="${hc}"/>`;
+      if (av.hair === "long") hairSvg = `<path d="M22 44 C22 18, 78 18, 78 44 L80 78 L66 78 L66 42 C58 34, 42 34, 34 42 L34 78 L20 78 Z" fill="${hc}"/>`;
+      if (av.hair === "bob") hairSvg = `<path d="M22 48 C22 18, 78 18, 78 48 L78 62 L67 60 L67 42 C58 34, 42 34, 33 42 L33 60 L22 62 Z" fill="${hc}"/>`;
+      if (av.hair === "curly") hairSvg = `<circle cx="32" cy="30" r="10" fill="${hc}"/><circle cx="46" cy="24" r="11" fill="${hc}"/><circle cx="62" cy="26" r="10" fill="${hc}"/><circle cx="71" cy="36" r="9" fill="${hc}"/><circle cx="27" cy="39" r="8" fill="${hc}"/>`;
+      if (av.hair === "mohawk") hairSvg = `<path d="M41 34 L45 13 L55 13 L59 34 Z" fill="${hc}"/><path d="M26 42 C28 31, 72 31, 74 42 C66 36, 34 36, 26 42 Z" fill="${hc}" opacity="0.5"/>`;
+      if (av.hair === "cap") hairSvg = `<path d="M24 40 C26 20, 74 20, 76 40 Z" fill="${hc}"/><rect x="22" y="37" width="60" height="7" rx="3" fill="#0ea5e9"/>`;
+
+      let beardSvg = "";
+      if (av.beard === "mustache") beardSvg = `<path d="M40 57 Q50 53 60 57 Q55 60 50 58 Q45 60 40 57 Z" fill="${hc}" opacity="0.88"/>`;
+      if (av.beard === "goatee") beardSvg = `<path d="M42 64 Q50 72 58 64 Q54 60 46 60 Z" fill="${hc}" opacity="0.82"/>`;
+      if (av.beard === "full") beardSvg = `<path d="M29 52 C29 74, 71 74, 71 52 C68 62, 58 68, 50 68 C42 68, 32 62, 29 52 Z" fill="${hc}" opacity="0.82"/>`;
+
+      let eyesSvg = `<circle cx="40" cy="49" r="3" fill="#0f172a"/><circle cx="60" cy="49" r="3" fill="#0f172a"/>`;
+      if (av.face === "wink") eyesSvg = `<circle cx="40" cy="49" r="3" fill="#0f172a"/><path d="M56 49 Q60 45 64 49" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      if (av.face === "angry") eyesSvg = `<line x1="35" y1="43" x2="45" y2="46" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><line x1="65" y1="43" x2="55" y2="46" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="50" r="3" fill="#0f172a"/><circle cx="60" cy="50" r="3" fill="#0f172a"/>`;
+      if (av.face === "cool") eyesSvg = `<line x1="35" y1="44" x2="44" y2="44" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/><line x1="56" y1="42" x2="65" y2="44" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/><circle cx="40" cy="49" r="3" fill="#0f172a"/><circle cx="60" cy="49" r="3" fill="#0f172a"/>`;
+
+      let mouthSvg = `<path d="M42 60 Q50 67 58 60" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      if (av.face === "serious") mouthSvg = `<line x1="43" y1="62" x2="57" y2="62" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>`;
+      if (av.face === "smirk" || av.face === "cool") mouthSvg = `<path d="M43 62 Q52 63 59 58" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      if (av.face === "surprised") mouthSvg = `<circle cx="50" cy="62" r="4" fill="#0f172a"/>`;
+      if (av.face === "angry") mouthSvg = `<path d="M42 64 Q50 58 58 64" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+
+      let accSvg = "";
+      if (av.accessory === "glasses") accSvg = `<circle cx="40" cy="49" r="7" fill="none" stroke="#e2e8f0" stroke-width="2"/><circle cx="60" cy="49" r="7" fill="none" stroke="#e2e8f0" stroke-width="2"/><line x1="47" y1="49" x2="53" y2="49" stroke="#e2e8f0" stroke-width="2"/>`;
+      if (av.accessory === "sunglasses") accSvg = `<rect x="31" y="44" width="16" height="10" rx="3" fill="#020617"/><rect x="53" y="44" width="16" height="10" rx="3" fill="#020617"/><line x1="47" y1="48" x2="53" y2="48" stroke="#020617" stroke-width="2.5"/>`;
+      if (av.accessory === "headphones") accSvg = `<path d="M23 50 C23 22, 77 22, 77 50" fill="none" stroke="#38bdf8" stroke-width="4"/><rect x="19" y="44" width="8" height="15" rx="4" fill="#0ea5e9"/><rect x="73" y="44" width="8" height="15" rx="4" fill="#0ea5e9"/>`;
+      if (av.accessory === "mask") accSvg = `<path d="M26 48 Q50 38 74 48 Q70 57 58 55 Q50 51 42 55 Q30 57 26 48 Z" fill="#7c3aed" opacity="0.92"/><circle cx="40" cy="49" r="3" fill="#fff"/><circle cx="60" cy="49" r="3" fill="#fff"/>`;
+      if (av.accessory === "scarf") accSvg = `<path d="M26 70 Q50 78 74 70 L74 80 Q50 88 26 80 Z" fill="#f43f5e"/><rect x="56" y="75" width="9" height="18" rx="3" fill="#e11d48"/>`;
+      if (av.accessory === "bandana") accSvg = `<rect x="26" y="34" width="48" height="6" rx="2" fill="#f43f5e"/>`;
+      if (av.accessory === "crown") accSvg = `<polygon points="32,27 38,14 50,24 62,14 68,27" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>`;
+      if (av.accessory === "halo_vip") accSvg = `<ellipse cx="50" cy="14" rx="18" ry="5" fill="none" stroke="#fde047" stroke-width="3.5"/>`;
+      if (av.accessory === "cyber_visor") accSvg = `<rect x="28" y="43" width="44" height="11" rx="5" fill="#06b6d4" opacity="0.88" stroke="#e0f2fe" stroke-width="1.5"/><line x1="33" y1="48" x2="67" y2="48" stroke="#fff" stroke-width="1.5" opacity="0.8"/>`;
+      if (av.accessory === "diamond_crown") accSvg = `<polygon points="30,27 36,12 50,22 64,12 70,27" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><polygon points="50,15 53,21 50,26 47,21" fill="#38bdf8"/><circle cx="38" cy="21" r="2.2" fill="#e0f2fe"/><circle cx="62" cy="21" r="2.2" fill="#e0f2fe"/>`;
+
+      return `<svg viewBox="0 0 100 100" width="100%" height="100%">
+        <rect width="100" height="100" fill="${av.bg}"/>
+        ${auraSvg}
+        ${outfitSvg}
+        <rect x="42" y="64" width="16" height="16" rx="6" fill="${av.skin}"/>
+        <circle cx="50" cy="48" r="24" fill="${av.skin}"/>
+        ${beardSvg}
+        ${hairSvg}
+        ${eyesSvg}
+        ${mouthSvg}
+        ${accSvg}
+      </svg>`;
+    }
+
+    const $ = (id) => document.getElementById(id);
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function applyFrameClass(el, frameId) {
+      if (!el) return;
+      el.classList.remove("frame-classic", "frame-neon", "frame-fire", "frame-emerald", "frame-gold_vip");
+      el.classList.add(`frame-${frameId || "classic"}`);
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function refreshAllUI() {
+      const d = loadData();
+      const lvl = getLevelInfo(d.profile.xp);
+      const svg = renderAvatarSVG(d.profile.avatar);
+
+      ["home-credits", "profile-credits", "avatar-credits", "shop-credits", "goals-credits"].forEach((id) => {
+        if ($(id)) $(id).textContent = fmt(d.profile.credits);
+      });
+      ["home-avatar", "profile-avatar", "editor-avatar"].forEach((id) => {
+        if ($(id)) {
+          $(id).innerHTML = svg;
+          applyFrameClass($(id), d.profile.avatar.frame);
+        }
+      });
+
+      $("home-username").textContent = d.profile.username;
+      $("home-level").textContent = `Nivel ${lvl.level} • ${lvl.inLevel}/100 XP`;
+      $("home-xp-fill").style.width = `${lvl.pct}%`;
+      $("profile-lvl-badge").textContent = `NIVEL ${lvl.level}`;
+      $("profile-xp-fill").style.width = `${lvl.pct}%`;
+      $("profile-xp-text").textContent = `${lvl.inLevel} / 100 XP para el siguiente nivel`;
+      $("input-username").value = d.profile.username;
+
+      $("stat-games").textContent = d.stats.gamesPlayed;
+      $("stat-wins").textContent = d.stats.citizenWins + d.stats.impostorWins;
+      $("stat-imp").textContent = d.stats.timesImpostor;
+      $("toggle-sound").checked = !!d.settings.sound;
+      $("toggle-vibrate").checked = !!d.settings.vibrate;
+
+      const dailyClaimed = d.lastDailyDate === todayKey();
+      $("btn-daily-reward").disabled = dailyClaimed;
+      $("btn-daily-reward").textContent = dailyClaimed ? "Reclamado" : "Reclamar";
+      $("daily-status").textContent = dailyClaimed ? "Vuelve mañana por +50 créditos." : "Disponible ahora: +50 créditos gratis.";
+
+      renderSetupSelectors(d);
+      renderGoals(d);
+      renderAvatarPickers(d);
+      renderShop(d);
+    }
+
+    function renderSetupSelectors(d) {
+      $("select-mode").innerHTML = MODES.map((m) => {
+        const unlocked = d.unlocks.modes.includes(m.id);
+        return `<option value="${m.id}" ${unlocked ? "" : "disabled"}>${m.label}${unlocked ? "" : ` (🔒 ${fmt(m.cost)} 🪙)`}</option>`;
+      }).join("");
+
+      $("select-category").innerHTML = CATEGORIES.map((c) => {
+        const cost = PREMIUM_CATEGORIES[c] || 0;
+        const unlocked = cost === 0 || d.unlocks.categories.includes(c);
+        return `<option value="${c}" ${unlocked ? "" : "disabled"}>${c}${unlocked ? "" : ` (🔒 ${fmt(cost)} 🪙)`}</option>`;
+      }).join("");
+    }
+
+    function renderGoals(d) {
+      $("goals-list").innerHTML = GOALS.map((g) => {
+        const progress = Math.min(d.stats[g.type] || 0, g.target);
+        const claimed = d.claimedGoals.includes(g.id);
+        const ready = progress >= g.target && !claimed;
+        return `<div class="shop-item">
+          <div>
+            <div class="shop-title">${g.title}</div>
+            <div class="shop-sub">${progress}/${g.target} • Recompensa: ${fmt(g.reward)} 🪙</div>
+          </div>
+          <button class="btn btn-sm ${ready ? "btn-gold" : "btn-secondary"}" ${ready ? `onclick="claimGoal('${g.id}')"` : "disabled"}>
+            ${claimed ? "Listo" : ready ? "Reclamar" : "En curso"}
+          </button>
+        </div>`;
+      }).join("");
+    }
+
+    window.claimGoal = (id) => {
+      const d = loadData();
+      const g = GOALS.find((x) => x.id === id);
+      if (!g || d.claimedGoals.includes(id) || (d.stats[g.type] || 0) < g.target) return;
+      d.claimedGoals.push(id);
+      d.profile.credits += g.reward;
+      saveData(d);
+      playSound("coin");
+      vibrate(40);
+      showToast(`¡Objetivo completado! +${fmt(g.reward)} créditos`);
+      refreshAllUI();
+    };
+
+    function renderAvatarPickers(d) {
+      const av = d.profile.avatar;
+      const swatch = (key, arr) => arr.map((color) =>
+        `<div class="swatch ${av[key] === color ? "selected" : ""}" style="background:${color}" onclick="setAvatar('${key}','${color}')"></div>`
+      ).join("");
+
+      $("picker-frame").innerHTML = AVATAR_OPTS.frames.map((f) => {
+        const owned = d.unlocks.frames.includes(f.id);
+        return `<button class="chip-opt ${f.vip ? "vip-chip" : ""} ${av.frame === f.id ? "selected" : ""} ${owned ? "" : "locked"}" onclick="setAvatar('frame','${f.id}', ${owned})">${owned ? "" : "🔒 "}${f.label}</button>`;
+      }).join("");
+
+      $("picker-bg").innerHTML = swatch("bg", AVATAR_OPTS.bg);
+      $("picker-skin").innerHTML = swatch("skin", AVATAR_OPTS.skin);
+      $("picker-shirt").innerHTML = swatch("shirt", AVATAR_OPTS.shirt);
+      $("picker-hairColor").innerHTML = swatch("hairColor", AVATAR_OPTS.hairColor);
+      $("picker-outfit").innerHTML = AVATAR_OPTS.outfit.map((o) => `<button class="chip-opt ${av.outfit === o.id ? "selected" : ""}" onclick="setAvatar('outfit','${o.id}')">${o.label}</button>`).join("");
+      $("picker-hair").innerHTML = AVATAR_OPTS.hair.map((h) => `<button class="chip-opt ${av.hair === h.id ? "selected" : ""}" onclick="setAvatar('hair','${h.id}')">${h.label}</button>`).join("");
+      $("picker-beard").innerHTML = AVATAR_OPTS.beard.map((b) => `<button class="chip-opt ${av.beard === b.id ? "selected" : ""}" onclick="setAvatar('beard','${b.id}')">${b.label}</button>`).join("");
+      $("picker-face").innerHTML = AVATAR_OPTS.face.map((f) => `<button class="chip-opt ${av.face === f.id ? "selected" : ""}" onclick="setAvatar('face','${f.id}')">${f.label}</button>`).join("");
+      $("picker-accessory").innerHTML = AVATAR_OPTS.accessories.map((a) => {
+        const owned = d.unlocks.accessories.includes(a.id);
+        return `<button class="chip-opt ${a.vip ? "vip-chip" : ""} ${av.accessory === a.id ? "selected" : ""} ${owned ? "" : "locked"}" onclick="setAvatar('accessory','${a.id}', ${owned})">${owned ? "" : "🔒 "}${a.label}</button>`;
+      }).join("");
+    }
+
+    window.setAvatar = (key, value, owned = true) => {
+      if (!owned) { playSound("error"); showToast("Desbloquea este artículo en la Tienda"); return; }
+      const d = loadData();
+      d.profile.avatar[key] = value;
+      saveData(d);
+      playSound("click");
+      vibrate(20);
+      refreshAllUI();
+    };
+
+    function renderShop(d) {
+      const baseAv = d.profile.avatar;
+
+      $("shop-accessories").innerHTML = AVATAR_OPTS.accessories.filter((a) => a.cost > 0 && !a.vip).map((a) => {
+        const owned = d.unlocks.accessories.includes(a.id);
+        const previewSvg = renderAvatarSVG({ ...baseAv, accessory: a.id });
+        return `<div class="shop-item">
+          <div class="shop-left">
+            <div class="shop-preview frame-${baseAv.frame}">${previewSvg}</div>
+            <div><div class="shop-title">${a.label}</div><div class="shop-sub">Accesorio de avatar</div></div>
+          </div>
+          <button class="btn btn-sm ${owned ? "btn-secondary" : "btn-gold"}" ${owned ? "disabled" : `onclick="buyItem('accessories','${a.id}',${a.cost})"`}>
+            ${owned ? "Obtenido" : `${fmt(a.cost)} 🪙`}
+          </button>
+        </div>`;
+      }).join("");
+
+      $("shop-frames").innerHTML = AVATAR_OPTS.frames.filter((f) => f.cost > 0 && !f.vip).map((f) => {
+        const owned = d.unlocks.frames.includes(f.id);
+        const previewSvg = renderAvatarSVG(baseAv);
+        return `<div class="shop-item">
+          <div class="shop-left">
+            <div class="shop-preview frame-${f.id}">${previewSvg}</div>
+            <div><div class="shop-title">${f.label}</div><div class="shop-sub">Marco luminoso</div></div>
+          </div>
+          <button class="btn btn-sm ${owned ? "btn-secondary" : "btn-gold"}" ${owned ? "disabled" : `onclick="buyItem('frames','${f.id}',${f.cost})"`}>
+            ${owned ? "Obtenido" : `${fmt(f.cost)} 🪙`}
+          </button>
+        </div>`;
+      }).join("");
+
+      $("shop-categories").innerHTML = Object.entries(PREMIUM_CATEGORIES).map(([name, cost]) => {
+        const owned = d.unlocks.categories.includes(name);
+        return `<div class="shop-item">
+          <div class="shop-left">
+            <div class="shop-preview">${CATEGORY_ICONS[name] || "📚"}</div>
+            <div><div class="shop-title">${name}</div><div class="shop-sub">Temática especial</div></div>
+          </div>
+          <button class="btn btn-sm ${owned ? "btn-secondary" : "btn-gold"}" ${owned ? "disabled" : `onclick="buyItem('categories','${name}',${cost})"`}>
+            ${owned ? "Obtenida" : `${fmt(cost)} 🪙`}
+          </button>
+        </div>`;
+      }).join("");
+
+      $("shop-modes").innerHTML = MODES.filter((m) => m.cost > 0).map((m) => {
+        const owned = d.unlocks.modes.includes(m.id);
+        return `<div class="shop-item">
+          <div class="shop-left">
+            <div class="shop-preview">${m.icon}</div>
+            <div><div class="shop-title">${m.label}</div><div class="shop-sub">Modo especial</div></div>
+          </div>
+          <button class="btn btn-sm ${owned ? "btn-secondary" : "btn-gold"}" ${owned ? "disabled" : `onclick="buyItem('modes','${m.id}',${m.cost})"`}>
+            ${owned ? "Obtenido" : `${fmt(m.cost)} 🪙`}
+          </button>
+        </div>`;
+      }).join("");
+
+      const vipAcc = AVATAR_OPTS.accessories.filter((a) => a.vip).map((a) => ({ bucket: "accessories", ...a }));
+      const vipFrames = AVATAR_OPTS.frames.filter((f) => f.vip).map((f) => ({ bucket: "frames", ...f }));
+      $("shop-vip").innerHTML = [...vipFrames, ...vipAcc].map((item) => {
+        const owned = d.unlocks[item.bucket].includes(item.id);
+        const previewAv = item.bucket === "accessories" ? { ...baseAv, accessory: item.id } : baseAv;
+        const frameClass = item.bucket === "frames" ? `frame-${item.id}` : "frame-gold_vip";
+        return `<div class="shop-item">
+          <div class="shop-left">
+            <div class="shop-preview ${frameClass}">${renderAvatarSVG(previewAv)}</div>
+            <div><div class="shop-title">${item.label}</div><div class="shop-sub">${item.bucket === "frames" ? "Marco exclusivo VIP" : "Accesorio exclusivo VIP"}</div></div>
+          </div>
+          <button class="btn btn-sm ${owned ? "btn-secondary" : "btn-vip"}" ${owned ? "disabled" : `onclick="buyItem('${item.bucket}','${item.id}',${item.cost})"`}>
+            ${owned ? "Obtenido" : `${fmt(item.cost)} 🪙`}
+          </button>
+        </div>`;
+      }).join("");
+    }
+
+    window.buyItem = (bucket, id, cost) => {
+      const d = loadData();
+      if (d.unlocks[bucket].includes(id)) return;
+      if (d.profile.credits < cost) { playSound("error"); showToast("No tienes suficientes créditos"); return; }
+      d.profile.credits -= cost;
+      d.unlocks[bucket].push(id);
+      saveData(d);
+      playSound("coin");
+      vibrate(50);
+      showToast("¡Desbloqueado con éxito!");
+      refreshAllUI();
+    };
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      $(id).classList.add("active");
+      refreshAllUI();
+      if (id === "screen-stats") refreshStatsDetail();
+    }
+
+    function refreshStatsDetail() {
+      const { stats } = loadData();
+      $("stats-detail-list").innerHTML = `
+        <div class="card">
+          <div class="summary-row"><span>Partidas jugadas</span><strong>${stats.gamesPlayed}</strong></div>
+          <div class="summary-row"><span>Victorias ciudadanos</span><strong>${stats.citizenWins}</strong></div>
+          <div class="summary-row"><span>Victorias impostores</span><strong>${stats.impostorWins}</strong></div>
+          <div class="summary-row"><span>Impostores asignados</span><strong>${stats.timesImpostor}</strong></div>
+        </div>
+      `;
+    }
+
+    function maxImpostorsForPlayers(n) {
+      if (n <= 4) return 1;
+      if (n <= 7) return 2;
+      if (n <= 11) return 3;
+      return 4;
+    }
+
+    function normalize(text) {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function isCloseGuess(rawGuess, rawSecret) {
+      const guess = normalize(rawGuess);
+      const secret = normalize(rawSecret);
+      if (!guess) return false;
+      if (guess === secret) return true;
+
+      // Tolerancia a pequeños errores de escritura sobre la frase completa
+      const fullDist = levenshtein(guess, secret);
+      const maxFullDist = secret.length >= 9 ? 2 : 1;
+      if (fullDist <= maxFullDist) return true;
+
+      // Si la palabra secreta tiene varias palabras (ej. "Lionel Messi", "Bandeja paisa"),
+      // aceptar si el impostor acierta una palabra principal o con 1 letra de error
+      const stopWords = new Set(["de", "del", "la", "el", "los", "las", "y", "jr", "da", "do", "en"]);
+      const secretTokens = secret.split(" ").filter((t) => t.length >= 3 && !stopWords.has(t));
+      const guessTokens = guess.split(" ").filter((t) => t.length >= 3 && !stopWords.has(t));
+
+      for (const st of secretTokens) {
+        for (const gt of guessTokens) {
+          if (st === gt) return true;
+          const dist = levenshtein(gt, st);
+          const allowed = st.length >= 7 ? 2 : (st.length >= 4 ? 1 : 0);
+          if (dist <= allowed) return true;
+        }
+      }
+      return false;
+    }
+
+    function pickWord(category, difficulty, data) {
+      const unlockedSet = new Set(data.unlocks.categories);
+      const pool = category === "Todas"
+        ? WORDS_DB.filter((w) => !(PREMIUM_CATEGORIES[w.category] && !unlockedSet.has(w.category)))
+        : WORDS_DB.filter((w) => w.category === category);
+      const recentSet = new Set(data.recentWords.slice(-25));
+      let candidates = pool.filter((w) => !recentSet.has(w.id));
+      if (candidates.length === 0) candidates = pool;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      data.recentWords.push(chosen.id);
+      if (data.recentWords.length > 50) data.recentWords.shift();
+      return { id: chosen.id, category: chosen.category, word: chosen.word, clue: chosen.clues[difficulty] || chosen.clues.media };
+    }
+
+    function pickImpostors(playerCount, impostorCount, data) {
+      const recent = new Set(data.recentImpostorIndices.slice(-impostorCount));
+      const preferred = [], fallback = [];
+      for (let i = 0; i < playerCount; i++) (recent.has(i) ? fallback : preferred).push(i);
+      const shuffle = (arr) => arr.sort(() => Math.random() - 0.5);
+      const selected = [...shuffle(preferred), ...shuffle(fallback)].slice(0, impostorCount);
+      data.recentImpostorIndices = [...data.recentImpostorIndices, ...selected].slice(-playerCount);
+      return selected;
+    }
+
+    function createMatch({ players, impostorCount, mode, category, difficulty }) {
+      const data = loadData();
+      const safeImp = Math.min(impostorCount, maxImpostorsForPlayers(players.length));
+      const wordObj = pickWord(category, difficulty, data);
+      const impIndices = pickImpostors(players.length, safeImp, data);
+      saveData(data);
+      return {
+        players: players.map((name, i) => ({ id: i, name: name.trim() || `Jugador ${i + 1}`, isImpostor: impIndices.includes(i), eliminated: false })),
+        mode, category: wordObj.category, word: wordObj.word, clue: wordObj.clue,
+        round: 1, revealIndex: 0, voterIndex: 0, votes: {}, timerSeconds: mode === "timed" ? 60 : null
+      };
+    }
+
+    const getActivePlayers = (m) => m.players.filter((p) => !p.eliminated);
+
+    function tallyVotes(m) {
+      const counts = {};
+      Object.values(m.votes).forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+      const sorted = Object.entries(counts).map(([id, total]) => ({ id: Number(id), total })).sort((a, b) => b.total - a.total);
+      if (sorted.length === 0 || (sorted.length > 1 && sorted[0].total === sorted[1].total)) return { tie: true, counts };
+      return { tie: false, expelledId: sorted[0].id, counts };
+    }
+
+    function recordMatchOutcome(m, winner) {
+      const data = loadData();
+      data.stats.gamesPlayed += 1;
+      if (winner === "citizens") data.stats.citizenWins += 1;
+      if (winner === "impostors") data.stats.impostorWins += 1;
+      data.stats.timesImpostor += m.players.filter((p) => p.isImpostor).length;
+      const earnedCredits = winner === "citizens" ? 30 : 10;
+      data.profile.credits += earnedCredits;
+      data.profile.xp += winner === "citizens" ? 40 : 25;
+      saveData(data);
+      return earnedCredits;
+    }
+
+    const state = {
+      playerCount: 4, impostorCount: 1,
+      playerNames: ["Jugador 1", "Jugador 2", "Jugador 3", "Jugador 4"],
+      match: null, timerInterval: null, lastExpelled: null
+    };
+
+    function syncSetupUI() {
+      $("players-count").textContent = state.playerCount;
+      const maxImp = maxImpostorsForPlayers(state.playerCount);
+      if (state.impostorCount > maxImp) state.impostorCount = maxImp;
+      $("impostors-count").textContent = state.impostorCount;
+      $("imp-rule-hint").textContent = `Con ${state.playerCount} jugadores puedes elegir entre 1 y ${maxImp} impostor(es).`;
+      while (state.playerNames.length < state.playerCount) state.playerNames.push(`Jugador ${state.playerNames.length + 1}`);
+      const container = $("player-names-list");
+      container.innerHTML = "";
+      for (let i = 0; i < state.playerCount; i++) {
+        const input = document.createElement("input");
+        input.className = "input"; input.type = "text"; input.value = state.playerNames[i]; input.placeholder = `Jugador ${i + 1}`;
+        input.addEventListener("input", (e) => { state.playerNames[i] = e.target.value; });
+        container.appendChild(input);
+      }
+    }
+
+    function startRevealStep() {
+      const m = state.match;
+      const p = m.players[m.revealIndex];
+      $("reveal-progress").textContent = `Jugador ${m.revealIndex + 1} de ${m.players.length}`;
+      $("reveal-player-name").textContent = p.name;
+      const card = $("role-card");
+      card.classList.remove("revealed", "is-impostor");
+      card.classList.add("hidden-role");
+      $("btn-next-reveal").disabled = true;
+
+      if (p.isImpostor) {
+        card.classList.add("is-impostor");
+        $("role-tag").textContent = "IMPOSTOR";
+        $("role-main-text").textContent = m.mode === "hard" ? "SIN PISTA" : "IMPOSTOR";
+        $("role-sub-text").textContent = m.mode === "hard" ? "Modo difícil: improvisa sin pista." : `Pista indirecta: ${m.clue}`;
+      } else {
+        $("role-tag").textContent = "CIUDADANO";
+        $("role-main-text").textContent = m.word.toUpperCase();
+        $("role-sub-text").textContent = `Categoría: ${m.category}. Da una pista sutil.`;
+      }
+      $("btn-next-reveal").textContent = m.revealIndex === m.players.length - 1 ? "EMPEZAR RONDA" : "SIGUIENTE JUGADOR";
+    }
+
+    function startClueRound() {
+      const m = state.match;
+      $("round-badge").textContent = `Ronda ${m.round}`;
+      $("active-category").textContent = m.category;
+      $("turn-order-list").innerHTML = getActivePlayers(m).map((p, i) => `<div class="turn-chip">${i + 1}. ${p.name}</div>`).join("");
+      clearInterval(state.timerInterval);
+      const timerEl = $("clue-timer");
+      if (m.mode === "timed") {
+        let left = m.timerSeconds;
+        timerEl.hidden = false; timerEl.textContent = `${left}s`;
+        state.timerInterval = setInterval(() => {
+          left -= 1; timerEl.textContent = `${left}s`;
+          if (left > 0 && left <= 5) playSound("tick");
+          if (left <= 0) { clearInterval(state.timerInterval); timerEl.textContent = "¡Tiempo!"; playSound("expel"); }
+        }, 1000);
+      } else timerEl.hidden = true;
+      showScreen("screen-clues");
+    }
+
+    function renderVoterTurn() {
+      const m = state.match;
+      const active = getActivePlayers(m);
+      const voter = active[m.voterIndex];
+      $("vote-progress").textContent = `Voto ${m.voterIndex + 1} de ${active.length}`;
+      $("voter-name").textContent = `Turno de ${voter.name}`;
+      const grid = $("vote-options");
+      grid.innerHTML = "";
+      active.filter((p) => p.id !== voter.id).forEach((candidate) => {
+        const btn = document.createElement("button");
+        btn.className = "vote-btn"; btn.textContent = candidate.name;
+        btn.addEventListener("click", () => {
+          playSound("vote");
+          vibrate(25);
+          m.votes[voter.id] = candidate.id;
+          m.voterIndex += 1;
+          if (m.voterIndex < active.length) renderVoterTurn();
+          else resolveVoting();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function resolveVoting() {
+      const m = state.match;
+      const res = tallyVotes(m);
+      playSound("expel");
+      $("vote-breakdown").innerHTML = Object.entries(res.counts).map(([id, total]) => {
+        const p = m.players.find((x) => x.id === Number(id));
+        return `<div class="summary-row"><span>${p.name}</span><strong>${total} voto(s)</strong></div>`;
+      }).join("");
+
+      if (res.tie) {
+        state.lastExpelled = null;
+        $("vote-result-icon").textContent = "⚖️";
+        $("vote-result-title").textContent = "¡Empate!";
+        $("vote-result-desc").textContent = "Nadie es expulsado esta ronda.";
+      } else {
+        const expelled = m.players.find((p) => p.id === res.expelledId);
+        expelled.eliminated = true;
+        state.lastExpelled = expelled;
+        $("vote-result-icon").textContent = expelled.isImpostor ? "🚨" : "😕";
+        $("vote-result-title").textContent = expelled.name;
+        $("vote-result-desc").textContent = expelled.isImpostor ? "¡Era un IMPOSTOR!" : "No era el impostor.";
+      }
+
+      const active = getActivePlayers(m);
+      const activeImp = active.filter((p) => p.isImpostor).length;
+      const activeCit = active.filter((p) => !p.isImpostor).length;
+      const isGameOver = (state.lastExpelled && state.lastExpelled.isImpostor && activeImp === 0) || activeImp >= activeCit;
+      $("btn-after-vote").textContent = isGameOver ? "VER RESULTADO" : "CONTINUAR";
+      showScreen("screen-vote-result");
+    }
+
+    function finishGame(winner, reason) {
+      const m = state.match;
+      const reward = recordMatchOutcome(m, winner);
+      playSound(winner === "citizens" ? "win" : "lose");
+      vibrate(winner === "citizens" ? 60 : 120);
+      $("result-title").textContent = winner === "citizens" ? "¡GANAN LOS CIUDADANOS!" : "¡GANAN LOS IMPOSTORES!";
+      $("result-subtitle").textContent = reason;
+      $("result-word").textContent = m.word;
+      $("result-clue").textContent = m.mode === "hard" ? "(Sin pista - Modo difícil)" : m.clue;
+      $("result-impostors").textContent = m.players.filter((p) => p.isImpostor).map((p) => p.name).join(", ");
+      $("result-reward").textContent = `+${fmt(reward)} 🪙`;
+      showScreen("screen-results");
+    }
+
+    document.querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => {
+      playSound("click");
+      showScreen(btn.dataset.nav);
+    }));
+    $("btn-save-username").addEventListener("click", () => {
+      const d = loadData(); d.profile.username = $("input-username").value.trim() || "Jugador"; saveData(d);
+      playSound("click"); showToast("Nombre guardado"); refreshAllUI();
+    });
+    $("btn-report-name").addEventListener("click", () => { playSound("click"); showToast("Reporte registrado localmente"); });
+    $("toggle-sound").addEventListener("change", (e) => {
+      const d = loadData(); d.settings.sound = e.target.checked; saveData(d);
+      if (e.target.checked) playSound("coin");
+      showToast(e.target.checked ? "Sonido activado" : "Sonido desactivado");
+    });
+    $("toggle-vibrate").addEventListener("change", (e) => {
+      const d = loadData(); d.settings.vibrate = e.target.checked; saveData(d);
+      playSound("click");
+      showToast(e.target.checked ? "Vibración activada" : "Vibración desactivada");
+    });
+
+    $("btn-daily-reward").addEventListener("click", () => {
+      const d = loadData();
+      if (d.lastDailyDate === todayKey()) return;
+      d.lastDailyDate = todayKey(); d.profile.credits += 50; saveData(d);
+      playSound("coin"); vibrate(45);
+      showToast("¡Cofre diario abierto! +50 créditos"); refreshAllUI();
+    });
+
+    $("btn-watch-ad").addEventListener("click", () => {
+      playSound("click");
+      const btn = $("btn-watch-ad"); btn.disabled = true; btn.textContent = "Viendo...";
+      setTimeout(() => {
+        const d = loadData(); d.profile.credits += 20; saveData(d);
+        btn.disabled = false; btn.textContent = "+20 🪙";
+        playSound("coin");
+        showToast("Anuncio completado: +20 créditos"); refreshAllUI();
+      }, 1500);
+    });
+
+    $("btn-demo-noads").addEventListener("click", () => { playSound("click"); showToast("Google Play Billing se activa en la Etapa 5"); });
+    $("btn-demo-pack").addEventListener("click", () => { playSound("click"); showToast("Compras reales deshabilitadas en etapa inicial"); });
+
+    $("btn-players-minus").addEventListener("click", () => { if (state.playerCount > 3) { state.playerCount -= 1; playSound("click"); syncSetupUI(); } });
+    $("btn-players-plus").addEventListener("click", () => { if (state.playerCount < 20) { state.playerCount += 1; playSound("click"); syncSetupUI(); } });
+    $("btn-imp-minus").addEventListener("click", () => { if (state.impostorCount > 1) { state.impostorCount -= 1; playSound("click"); syncSetupUI(); } });
+    $("btn-imp-plus").addEventListener("click", () => { if (state.impostorCount < maxImpostorsForPlayers(state.playerCount)) { state.impostorCount += 1; playSound("click"); syncSetupUI(); } });
+
+    $("btn-start-game").addEventListener("click", () => {
+      playSound("click");
+      state.match = createMatch({
+        players: state.playerNames.slice(0, state.playerCount),
+        impostorCount: state.impostorCount,
+        mode: $("select-mode").value,
+        category: $("select-category").value,
+        difficulty: $("select-difficulty").value
+      });
+      startRevealStep();
+      showScreen("screen-reveal");
+    });
+
+    $("role-card").addEventListener("click", () => {
+      const card = $("role-card");
+      const isHidden = card.classList.contains("hidden-role");
+      card.classList.toggle("hidden-role", !isHidden);
+      card.classList.toggle("revealed", isHidden);
+      if (isHidden) {
+        const currentPlayer = state.match.players[state.match.revealIndex];
+        playSound(currentPlayer.isImpostor ? "impostor" : "reveal");
+        vibrate(currentPlayer.isImpostor ? 60 : 30);
+        $("btn-next-reveal").disabled = false;
+      } else {
+        playSound("click");
+      }
+    });
+
+    $("btn-next-reveal").addEventListener("click", () => {
+      playSound("click");
+      if (state.match.revealIndex < state.match.players.length - 1) { state.match.revealIndex += 1; startRevealStep(); }
+      else startClueRound();
+    });
+
+    $("btn-go-vote").addEventListener("click", () => {
+      playSound("click");
+      clearInterval(state.timerInterval);
+      state.match.voterIndex = 0; state.match.votes = {};
+      renderVoterTurn(); showScreen("screen-vote");
+    });
+
+    $("btn-after-vote").addEventListener("click", () => {
+      playSound("click");
+      const active = getActivePlayers(state.match);
+      const activeImp = active.filter((p) => p.isImpostor);
+      const activeCit = active.filter((p) => !p.isImpostor);
+      if (state.lastExpelled && state.lastExpelled.isImpostor && activeImp.length === 0) {
+        $("input-impostor-guess").value = ""; showScreen("screen-guess"); return;
+      }
+      if (activeImp.length >= activeCit.length) {
+        finishGame("impostors", "Los impostores igualaron en número a los ciudadanos."); return;
+      }
+      state.match.round += 1; startClueRound();
+    });
+
+    $("btn-submit-guess").addEventListener("click", () => {
+      const guess = $("input-impostor-guess").value;
+      if (!guess.trim()) {
+        playSound("error");
+        showToast("Escribe una palabra antes de adivinar");
+        return;
+      }
+      if (isCloseGuess(guess, state.match.word)) {
+        finishGame("impostors", `El impostor acertó la palabra "${state.match.word}" (escribió "${guess.trim()}").`);
+      } else {
+        finishGame("citizens", `El impostor falló al adivinar la palabra.`);
+      }
+    });
+
+    $("btn-skip-guess").addEventListener("click", () => finishGame("citizens", "Todos los impostores fueron descubiertos."));
+    $("btn-play-again").addEventListener("click", () => { playSound("click"); showScreen("screen-setup"); });
+
+    function resetStatsAction() {
+      const d = loadData();
+      d.stats = { gamesPlayed: 0, citizenWins: 0, impostorWins: 0, timesImpostor: 0 };
+      d.claimedGoals = [];
+      saveData(d);
+      playSound("click");
+      refreshStatsDetail(); refreshAllUI(); showToast("Estadísticas reiniciadas");
+    }
+    $("btn-reset-stats").addEventListener("click", resetStatsAction);
+    $("btn-reset-stats-settings").addEventListener("click", resetStatsAction);
+
+
+    // --- ETAPA 3: SALAS MULTIJUGADOR (SIMULACIÓN LOCAL LISTA PARA BACKEND) ---
+    const BOT_POOL = ["Mateo", "Sofía", "Lucas", "Valentina", "Daniel", "Camila", "Andrés", "Isabella", "Juan", "Mariana", "Sebastián", "Laura", "Diego", "Paula", "Tomás", "Elena"];
+    const PUBLIC_ROOMS_DEMO = [
+      { code: "FUT777", name: "Leyendas del fútbol", players: 6, max: 20 },
+      { code: "IMP202", name: "Clásico nocturno", players: 4, max: 20 },
+      { code: "VIP999", name: "Solo expertos", players: 8, max: 20 }
+    ];
+
+    const mpState = {
+      room: null,
+      micOn: false
+    };
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function randomBotAvatar() {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      return {
+        frame: pick(["classic", "neon", "emerald"]),
+        bg: pick(AVATAR_OPTS.bg),
+        skin: pick(AVATAR_OPTS.skin),
+        outfit: pick(AVATAR_OPTS.outfit).id,
+        shirt: pick(AVATAR_OPTS.shirt),
+        hairColor: pick(AVATAR_OPTS.hairColor),
+        hair: pick(AVATAR_OPTS.hair).id,
+        beard: pick(AVATAR_OPTS.beard).id,
+        face: pick(AVATAR_OPTS.face).id,
+        accessory: pick(["none", "glasses", "sunglasses", "headphones"])
+      };
+    }
+
+    function createRoom(isPublic, forcedCode = null) {
+      const d = loadData();
+      mpState.room = {
+        code: forcedCode || genRoomCode(),
+        isPublic,
+        players: [{
+          id: "host",
+          name: d.profile.username,
+          isHost: true,
+          muted: false,
+          avatar: { ...d.profile.avatar }
+        }],
+        chat: [{ from: "Sistema", text: isPublic ? "Sala pública creada (simulación local)." : "Sala privada creada. Comparte el código." }]
+      };
+      mpState.micOn = false;
+      renderPublicRooms();
+      renderLobby();
+      showScreen("screen-mp-lobby");
+    }
+
+    function renderPublicRooms() {
+      const box = $("mp-public-rooms");
+      if (!box) return;
+      box.innerHTML = PUBLIC_ROOMS_DEMO.map((r) => `
+        <div class="shop-item">
+          <div>
+            <div class="shop-title">${r.name} <span class="badge">${r.code}</span></div>
+            <div class="shop-sub">${r.players}/${r.max} conectados</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="joinDemoRoom('${r.code}', ${r.players})">Entrar</button>
+        </div>
+      `).join("");
+    }
+
+    window.joinDemoRoom = (code, extraCount = 3) => {
+      playSound("click");
+      createRoom(true, code);
+      const count = Math.min(extraCount, 4);
+      for (let i = 0; i < count; i++) addDemoPlayer(true);
+      renderLobby();
+    };
+
+    function addDemoPlayer(silent = false) {
+      const r = mpState.room;
+      if (!r) return;
+      if (r.players.length >= 20) {
+        if (!silent) { playSound("error"); showToast("Sala llena (máx. 20 jugadores)"); }
+        return;
+      }
+      const used = new Set(r.players.map((p) => p.name));
+      const name = BOT_POOL.find((n) => !used.has(n)) || `Invitado ${r.players.length + 1}`;
+      r.players.push({
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name, isHost: false, muted: false, avatar: randomBotAvatar()
+      });
+      r.chat.push({ from: "Sistema", text: `${name} se unió a la sala.` });
+      if (!silent) { playSound("coin"); renderLobby(); }
+    }
+
+    window.mpToggleMute = (pid) => {
+      const p = mpState.room?.players.find((x) => x.id === pid);
+      if (!p) return;
+      p.muted = !p.muted;
+      playSound("click");
+      renderLobby();
+    };
+
+    window.mpKickPlayer = (pid) => {
+      const r = mpState.room;
+      if (!r) return;
+      const p = r.players.find((x) => x.id === pid);
+      r.players = r.players.filter((x) => x.id !== pid);
+      if (p) r.chat.push({ from: "Sistema", text: `${p.name} fue expulsado por el anfitrión.` });
+      playSound("expel");
+      renderLobby();
+    };
+
+    window.mpReportPlayer = (pid) => {
+      const p = mpState.room?.players.find((x) => x.id === pid);
+      if (!p) return;
+      playSound("click");
+      showToast(`Reporte enviado contra ${p.name} (demo)`);
+    };
+
+    function renderLobby() {
+      const r = mpState.room;
+      if (!r) return;
+      const d = loadData();
+      $("mp-lobby-title").textContent = r.isPublic ? "Sala pública" : "Sala privada";
+      $("mp-room-code").textContent = r.code;
+      $("mp-player-count").textContent = `${r.players.length}/20`;
+      $("btn-mp-mic").classList.toggle("live", mpState.micOn);
+      $("btn-mp-mic").textContent = mpState.micOn ? "🎙️ Mic: ON (demo)" : "🎙️ Mic: OFF";
+
+      $("mp-select-mode").innerHTML = MODES.map((m) => `<option value="${m.id}">${m.label}</option>`).join("");
+      $("mp-select-category").innerHTML = CATEGORIES.map((c) => {
+        const cost = PREMIUM_CATEGORIES[c] || 0;
+        const unlocked = cost === 0 || d.unlocks.categories.includes(c);
+        return `<option value="${c}" ${unlocked ? "" : "disabled"}>${c}${unlocked ? "" : " (🔒)"}</option>`;
+      }).join("");
+
+      $("mp-players-list").innerHTML = r.players.map((p) => `
+        <div class="player-row">
+          <div class="player-row-left">
+            <div class="avatar-xs frame-${p.avatar.frame || "classic"}">${renderAvatarSVG(p.avatar)}</div>
+            <div style="min-width:0;">
+              <div class="shop-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <span class="dot-online"></span>${p.name}${p.isHost ? '<span class="tag-host">HOST</span>' : ""}
+              </div>
+              <div class="shop-sub">${p.muted ? "Silenciado" : "En línea"}</div>
+            </div>
+          </div>
+          ${p.isHost ? "" : `
+            <div style="display:flex;gap:5px;">
+              <button class="mini-icon-btn ${p.muted ? "muted" : ""}" title="Silenciar" onclick="mpToggleMute('${p.id}')">${p.muted ? "🔇" : "🔊"}</button>
+              <button class="mini-icon-btn" title="Reportar" onclick="mpReportPlayer('${p.id}')">🚩</button>
+              <button class="mini-icon-btn" title="Expulsar" onclick="mpKickPlayer('${p.id}')">✕</button>
+            </div>
+          `}
+        </div>
+      `).join("");
+
+      const chatBox = $("mp-chat-box");
+      chatBox.innerHTML = r.chat.slice(-20).map((m) => `<div class="chat-line"><strong>${m.from}:</strong> ${m.text}</div>`).join("");
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    $("btn-mp-create-private").addEventListener("click", () => { playSound("click"); createRoom(false); });
+    $("btn-mp-create-public").addEventListener("click", () => { playSound("click"); createRoom(true); });
+    $("btn-mp-join-code").addEventListener("click", () => {
+      const code = $("input-room-code").value.trim().toUpperCase();
+      if (code.length < 4) { playSound("error"); showToast("Ingresa un código válido"); return; }
+      joinDemoRoom(code, 3);
+    });
+    $("btn-mp-leave").addEventListener("click", () => { playSound("click"); showScreen("screen-mp-menu"); });
+    $("btn-mp-copy-code").addEventListener("click", () => {
+      const code = mpState.room?.code || "";
+      if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+      playSound("click");
+      showToast(`Código ${code} copiado`);
+    });
+    $("btn-mp-mic").addEventListener("click", () => {
+      mpState.micOn = !mpState.micOn;
+      playSound("click");
+      renderLobby();
+      showToast(mpState.micOn ? "Micrófono demo activado (requiere WebRTC en Etapa 4)" : "Micrófono desactivado");
+    });
+    $("btn-mp-add-bot").addEventListener("click", () => addDemoPlayer(false));
+    $("btn-mp-send-chat").addEventListener("click", () => {
+      const input = $("mp-chat-input");
+      const text = input.value.trim();
+      if (!text || !mpState.room) return;
+      mpState.room.chat.push({ from: loadData().profile.username, text });
+      input.value = "";
+      playSound("click");
+      renderLobby();
+    });
+    $("btn-mp-start-match").addEventListener("click", () => {
+      const r = mpState.room;
+      if (!r || r.players.length < 3) {
+        playSound("error");
+        showToast("Necesitas al menos 3 jugadores (usa + Jugador demo)");
+        return;
+      }
+      playSound("click");
+      state.match = createMatch({
+        players: r.players.map((p) => p.name),
+        impostorCount: Number($("mp-select-imp").value),
+        mode: $("mp-select-mode").value,
+        category: $("mp-select-category").value,
+        difficulty: $("mp-select-diff").value
+      });
+      startRevealStep();
+      showScreen("screen-reveal");
+    });
+
+    renderPublicRooms();
+
+    syncSetupUI();
+    refreshAllUI();
+  </script>
+</body>
+</html>
