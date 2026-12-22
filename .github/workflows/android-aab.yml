@@ -19,7 +19,11 @@ jobs:
           mkdir -p www
           cp "el_impostor (7).html" www/index.html
       - run: npm install
-      - run: npx cap add android || true
+      - name: Agregar plataforma Android
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
       - run: npx cap sync android
       - name: Build release AAB
         working-directory: android
