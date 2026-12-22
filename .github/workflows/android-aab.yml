@@ -14,27 +14,41 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
       - name: Preparar carpeta www
         run: |
           mkdir -p www
           cp "el_impostor (7).html" www/index.html
+
       - run: npm install
+
       - name: Agregar plataforma Android
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+
+      - name: Generar iconos y splash screen
+        run: |
+          if [ -f "assets/logo.png" ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#070914' --splashBackgroundColor '#070914'
+          fi
+
       - run: npx cap sync android
+
       - name: Build release AAB
         working-directory: android
         run: ./gradlew bundleRelease
+
       - name: Build debug APK (instalable)
         working-directory: android
         run: ./gradlew assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: el-impostor-aab
           path: android/app/build/outputs/bundle/release/*.aab
+
       - uses: actions/upload-artifact@v4
         with:
           name: el-impostor-apk
