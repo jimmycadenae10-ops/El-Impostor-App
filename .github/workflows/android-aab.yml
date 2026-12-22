@@ -1,4 +1,4 @@
-name: Build Android AAB
+name: Build Android AAB y APK
 on:
   workflow_dispatch:
 
@@ -21,10 +21,17 @@ jobs:
       - run: npm install
       - run: npx cap add android || true
       - run: npx cap sync android
-      - name: Build release bundle
+      - name: Build release AAB
         working-directory: android
         run: ./gradlew bundleRelease
+      - name: Build debug APK (instalable)
+        working-directory: android
+        run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: el-impostor-aab
           path: android/app/build/outputs/bundle/release/*.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: el-impostor-apk
+          path: android/app/build/outputs/apk/debug/*.apk
