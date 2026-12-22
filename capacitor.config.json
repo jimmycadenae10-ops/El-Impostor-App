@@ -1,0 +1,9 @@
+{
+  "appId": "com.jimmycadena.elimpostor",
+  "appName": "El Impostor",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
